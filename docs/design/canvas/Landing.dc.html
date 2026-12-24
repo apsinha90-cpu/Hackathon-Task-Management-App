@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task Manager: no action item falls through</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+/* Hallmark · shape: Narrative Workflow · genre: modern-minimal · theme: Coral (deal 1/3, seed meeting-notes-action-items-da3a·67a0182f·2026-12-24·r0) · draw: 0a3d84
+ * job: sign up · hero: Index (swapped from Stage: the thread needs the full width) · nav: edge-aligned · footer: mast on the ink board · signature: the meeting thread, live in the hero, then one of its lines followed across four meetings
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, long lines at phone width; the four meetings turn into one vertical run there */
+/* Hallmark · dismissed F4 · one primary action, Create account · .end .btn is the same button inverted so it reads on the ink board */
+/* Hallmark · dismissed 58 · the 89 words straddle the hero sheet and the notes section · neither screen alone passes the budget, and the count includes the owners’ initials in the sample */
+/* Hallmark · finish-review: in-thread · fixed: wordy screen at the four meetings, thin notes section, gap under the hero sheet */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
+  --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
+  --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
+  --color-accent: oklch(74% 0.125 30); --color-accent-ink: oklch(21% 0.012 38); --color-accent-2: oklch(54% 0.165 29); --color-focus: oklch(54% 0.17 30);
+  --color-cotton: oklch(98.8% 0.0045 80); --color-desk: oklch(94.3% 0.008 64); --color-print: oklch(23% 0.012 38);
+  --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70); --color-paid: oklch(55.5% 0.15 33);
+  --shade: 32% 0.03 50; --lit: 100% 0.005 80; --deep: 7% 0.01 40;
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
+  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
+  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3); --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
+  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
+  --tracking-display: -0.03em; --display-weight: 600;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+.lead { font-size: var(--text-lead); line-height: 1.45; max-width: 52ch; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+.num, .figure, td.num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-slot] { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--color-paper-2, var(--color-paper)), var(--color-paper-3, var(--color-paper))); }
+[data-slot] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+[data-slot]:has(> img) > :not(img):not([data-keep]) { display: none !important; }
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }:root { --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif; --display-weight: 600;
+  --text-display: clamp(2.6rem, 5.4vw, 4.875rem); --text-section: clamp(2.1rem, 3.7vw, 3.35rem); --text-title: 1.5rem; --text-lead: 1.3rem; --text-mark: clamp(3.4rem, 11.5vw, 10.5rem); --app-gutter: var(--gutter); }
+.site { font-family: var(--font-body); background: var(--color-paper); }
+.site h2 { max-width: 18ch; }
+.ico { width: 16px; height: 16px; flex: none; }
+.late { color: var(--color-error); font-weight: 600; }
+.muted { color: var(--color-muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg); border: 1px solid var(--color-board); border-radius: var(--radius-card); background: var(--color-board); color: var(--color-board-type); font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-ink-2); }
+.btn:active { background: var(--color-ink); }
+.text { display: inline-flex; align-items: center; min-height: 48px; font-weight: 500; white-space: nowrap; }
+.text:hover { color: var(--color-muted); }
+.mast { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: 72px; }
+.mast .brand { font-weight: 600; font-size: var(--text-lg); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: 48px; }
+
+.hero { padding-block: var(--space-xl) var(--space-2xl); display: grid; gap: var(--space-xl); }
+.say { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-lg) var(--space-2xl); align-items: end; }
+.say h1 { max-width: 16ch; }
+.say > div { display: grid; gap: var(--space-md); }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); }
+.sheet { background: var(--color-cotton); border: 1px solid var(--color-rule-2); border-radius: var(--radius-card); padding: var(--space-md) var(--space-lg) var(--space-xs); font-size: var(--text-sm); line-height: 1.45; }
+@media (min-width: 60rem) { .sheet .row:not(.key) { min-height: 100px; } }
+.sheet .row:last-child { border-bottom: 0; }
+
+.from { padding-block: var(--section-gap); background: var(--color-paper-2); }
+.swap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: start; margin-top: var(--space-2xl); }
+.said { margin: 0; display: grid; gap: var(--space-md); font-size: var(--text-lead); line-height: 1.5; }
+.said b { font-weight: 600; }
+.said mark { background: none; color: inherit; border-bottom: 3px solid var(--color-ink); }
+.made { list-style: none; margin: 0; padding: 0; }
+.made li { display: grid; grid-template-columns: minmax(0, 1fr) 128px 112px; gap: var(--space-md); align-items: baseline; padding-block: var(--space-xl); border-top: 1px solid var(--color-muted); }
+.made li:last-child { border-bottom: 1px solid var(--color-muted); }
+.made h3 { max-width: none; }
+.made .hole { font-weight: 600; text-decoration: underline dashed; text-underline-offset: 0.3em; }
+
+.life { padding-block: var(--section-gap-l) var(--section-gap); }
+.run { list-style: none; margin: var(--space-3xl) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.run li { position: relative; padding: var(--space-2xl) var(--space-lg) 0 0; display: grid; gap: var(--space-xs); align-content: start; }
+.run li::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 6px; background: var(--color-ink); }
+.run li:nth-child(n+2)::before { background: var(--color-error); top: 10px; height: 14px; }
+.run li:last-child::before { right: 100%; }
+.run li::after { content: ""; position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--color-paper); border: 6px solid var(--color-ink); }
+.run li:nth-child(n+3)::after { border-color: var(--color-error); }
+.run li:last-child::after { background: var(--color-error); }
+.run time { font-size: var(--text-title); font-weight: 600; letter-spacing: -0.02em; }
+.run p { max-width: 28ch; }
+
+.who3 { padding-block: 0 var(--section-gap-l); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-2xl); align-items: start; }
+.roles { margin: 0; }
+.roles > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: baseline; padding-block: var(--space-xl); border-top: 1px solid var(--color-rule-2); }
+.roles > div:last-child { border-bottom: 1px solid var(--color-rule-2); }
+.roles dt { font-size: var(--text-title); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.roles dd { margin: 0; }
+
+.ask { padding-block: var(--section-gap-s); background: var(--color-paper-2); }
+.qa { margin-top: var(--space-2xl); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl); }
+.qa h3 { margin-bottom: var(--space-sm); }
+.fill { padding: 0 0.25em; border: 1px dashed var(--color-muted); border-radius: var(--radius-input); color: var(--color-muted); }
+
+.end { background: var(--color-board); color: var(--color-board-type); padding-block: var(--section-gap-s) var(--space-xl); }
+.end :focus-visible { outline-color: var(--color-accent); }
+.end .last { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-lg); }
+.end .btn { background: var(--color-board-type); border-color: var(--color-board-type); color: var(--color-ink); }
+.end .btn:hover { background: var(--color-paper-3); }
+.end .btn:active { background: var(--color-rule); }
+.mark { font-size: var(--text-mark); font-weight: 600; letter-spacing: -0.05em; line-height: 1; margin-top: var(--space-3xl); white-space: nowrap; }
+.foot { display: flex; flex-wrap: wrap; gap: 0 var(--space-lg); margin-top: var(--space-lg); padding-top: var(--space-xs); border-top: 1px solid var(--color-muted); }
+.foot .text:hover { color: var(--color-rule-2); }
+
+.who { display: inline-flex; align-items: center; gap: var(--space-xs); white-space: nowrap; }
+.av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-paper-3); font-size: var(--text-xs); line-height: 1; font-weight: 600; flex: none; }
+.due, .stop, .node { font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(360px, 1.55fr) 124px; column-gap: var(--space-md); align-items: stretch; border-bottom: 1px solid var(--color-rule); }
+.row > * { min-width: 0; }
+.row.key { border-bottom-color: var(--color-rule-2); color: var(--color-muted); }
+.row.key > span { align-self: end; padding-block: var(--space-xs); }
+.name { display: grid; align-content: center; gap: var(--space-2xs); padding: var(--space-sm) 0 var(--space-sm) var(--space-sm); min-height: 72px; }
+.name strong { font-weight: 600; font-size: var(--text-md); line-height: 1.3; text-decoration: none; }
+.due { display: grid; align-content: center; gap: var(--space-3xs); }
+.track { position: relative; margin-inline: 32px; }
+.track::before { content: ""; position: absolute; left: 75%; top: 0; bottom: 0; width: 56px; margin-left: -28px; background: color-mix(in oklab, var(--color-ink) 6%, transparent); }
+.row.key .track { min-height: 52px; }
+.row.key .track::before { border-radius: var(--radius-input) var(--radius-input) 0 0; }
+.stop { position: absolute; bottom: 0; left: var(--at); width: 64px; margin-left: -32px; display: grid; justify-items: center; align-content: end; padding-block: var(--space-xs); text-decoration: none; line-height: 1.25; }
+.stop:hover { color: var(--color-ink); text-decoration: underline; }
+.stop[aria-current] { color: var(--color-ink); font-weight: 600; }
+.seg { position: absolute; top: 50%; left: var(--a); right: calc(100% - var(--b)); height: 4px; transform: translateY(-50%); background: var(--color-ink); }
+.seg.is-late { background: var(--color-error); height: 8px; }
+.seg.is-done { background: var(--color-rule-2); }
+.seg.is-next { height: 0; background: none; border-top: 2px dashed var(--color-muted); }
+.node { position: absolute; top: 50%; left: var(--at); width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: var(--radius-pill); background: var(--color-cotton); border: 3px solid var(--color-ink); }
+.node.is-late { border-color: var(--color-error); }
+.node.is-now { width: 22px; height: 22px; background: var(--color-ink); color: var(--color-board-type); display: grid; place-items: center; font-size: var(--text-xs); font-weight: 600; line-height: 1; border-width: 0; }
+.node.is-now.is-late { background: var(--color-error); }
+.node.is-end { width: 22px; height: 22px; border: 0; background: var(--color-rule); color: var(--color-ink); display: grid; place-items: center; }
+.node.is-was { border-color: var(--color-muted); }
+@media (max-width: 44rem) {
+  .row { grid-template-columns: minmax(0, 1fr) 108px; }
+  .row .track { grid-column: 1 / -1; grid-row: 2; min-height: 36px; margin-inline: 32px; }
+  .row.key > span { display: none; }
+  .row.key .track { grid-row: 1; min-height: 48px; }
+  .name { min-height: 56px; padding-bottom: 0; }
+  .due { padding-right: var(--space-sm); padding-top: var(--space-sm); }
+}
+@media (min-width: 44.01rem) and (max-width: 60rem) { .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) 104px; } }
+@media (max-width: 60rem) {
+  .hero > * { min-width: 0; }
+  .say, .swap, .who3 { grid-template-columns: minmax(0, 1fr); }
+  .run { grid-template-columns: minmax(0, 1fr); margin-top: var(--space-2xl); }
+  .run li { padding: 0 0 var(--space-xl) var(--space-2xl); }
+  .run li::before, .run li:nth-child(n+2)::before { left: 14px; right: auto; top: 0; bottom: 0; width: 6px; height: auto; }
+  .run li:nth-child(n+2)::before { left: 11px; width: 12px; }
+  .run li:last-child::before { display: none; }
+}
+@media (max-width: 44rem) {
+  .hero { padding-top: var(--space-md); }
+  .sheet { padding: var(--space-xs) var(--space-xs) 0; }
+  .made li { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-md); }
+  .made h3 { grid-column: 1 / -1; }
+  .roles > div, .qa { grid-template-columns: minmax(0, 1fr); }
+  .roles > div { gap: var(--space-xs); padding-block: var(--space-lg); }
+}
+
+</style>
+</helmet>
+<div class="site" id="top"><header class="container mast"><a class="brand" href="Landing.dc.html">Task Manager</a><a class="text" href="Signin.dc.html">Sign in</a></header>
+<main><section class="container hero"><div class="say"><h1>No action item falls through between meetings</h1><div><p class="lead">Paste your notes. Every task gets an owner and a date.</p><div class="go"><a class="btn" href="Signup.dc.html">Create account</a><a class="text" href="#life">Follow one task</a></div></div></div>
+<figure class="sheet" style="margin:0" aria-label="A sample meeting: open tasks drawn from the meeting that raised them to today"><div class="row key"><span>Task and owner</span><div class="track"><span class="stop" style="--at:0.00%"><span></span><span>3 Dec</span></span><span class="stop" style="--at:25.00%"><span></span><span>10 Dec</span></span><span class="stop" style="--at:50.00%"><span></span><span>17 Dec</span></span><span class="stop" style="--at:75.00%" data-now><span>Today</span><span>24 Dec</span></span><span class="stop" style="--at:100.00%"><span>Next</span><span>31 Dec</span></span></div><span>Due</span></div><div class="row"><div class="name"><strong>Confirm launch date with legal</strong><span class="who"><span class="av" aria-hidden="true">EN</span>Elena Novak</span></div><div class="track" role="img" aria-label="Raised 3 December, due 10 December, carried 3 times"><span class="seg" style="--a:0.00%;--b:25.00%"></span><span class="seg is-late" style="--a:25.00%;--b:75.00%"></span><span class="seg is-next" style="--a:75.00%;--b:100.00%"></span><span class="node" style="--at:0.00%"></span><span class="node" style="--at:25.00%"></span><span class="node is-late" style="--at:50.00%"></span><span class="node is-now is-late" style="--at:75.00%">3</span></div><div class="due"><span class="late">14 days late</span><span class="muted">Due 10 Dec</span></div></div><div class="row"><div class="name"><strong>Fix checkout error on mobile</strong><span class="who"><span class="av" aria-hidden="true">ML</span>Marcus Lee</span></div><div class="track" role="img" aria-label="Raised 10 December, due 18 December, carried 2 times"><span class="seg" style="--a:25.00%;--b:53.57%"></span><span class="seg is-late" style="--a:53.57%;--b:75.00%"></span><span class="seg is-next" style="--a:75.00%;--b:100.00%"></span><span class="node" style="--at:25.00%"></span><span class="node" style="--at:50.00%"></span><span class="node is-now is-late" style="--at:75.00%">2</span></div><div class="due"><span class="late">6 days late</span><span class="muted">Due 18 Dec</span></div></div><div class="row"><div class="name"><strong>Send press list to the agency</strong><span class="who"><span class="av" aria-hidden="true">PR</span>Priya Rao</span></div><div class="track" role="img" aria-label="Raised 17 December, due 28 December, carried 1 time"><span class="seg" style="--a:50.00%;--b:75.00%"></span><span class="seg is-next" style="--a:75.00%;--b:100.00%"></span><span class="node" style="--at:50.00%"></span><span class="node is-now" style="--at:75.00%">1</span></div><div class="due"><span>Due 28 Dec</span><span class="muted">In 4 days</span></div></div></figure></section>
+<section class="from"><div class="container"><h2>It reads the notes you already take</h2><div class="swap"><blockquote class="said"><p><b>Marcus:</b> <mark>I’ll book the demo room by Wednesday.</mark></p><p><b>Sam:</b> <mark>We still need a rollback plan before launch.</mark></p><p><b>Priya:</b> <mark>I’ll send the launch email round on Monday.</mark></p></blockquote>
+<ul class="made"><li><h3>Book the demo room</h3><span>Marcus Lee</span><span>Wed 30 Dec</span></li><li><h3>Draft a rollback plan</h3><span class="hole">Who owns it?</span><span class="hole">By when?</span></li><li><h3>Send the launch email</h3><span>Priya Rao</span><span>Mon 28 Dec</span></li></ul></div></div></section>
+<section class="container life" id="life"><h2>One late task, followed across four meetings</h2><ol class="run"><li><time datetime="2026-12-03">3 December</time><p>Elena will confirm the launch date by the 10th.</p></li><li><time datetime="2026-12-10">10 December</time><p>It isn’t done, so the line turns red.</p></li><li><time datetime="2026-12-17">17 December</time><p>It opens the next meeting by itself.</p></li><li><time datetime="2026-12-24">24 December</time><p><span class="late">14 days late.</span> It stays until someone closes it.</p></li></ol></section>
+<section class="container who3"><h2>What each person sees</h2><dl class="roles"><div><dt>You run the meeting</dt><dd>What’s still open, then today’s notes.</dd></div><div><dt>The task is yours</dt><dd>Your list, and when each task comes up next.</dd></div><div><dt>You lead the team</dt><dd>One board, with late work in red.</dd></div></dl></section>
+<section class="ask"><div class="container"><h2>Before you paste your notes</h2><div class="qa"><div><h3>What can I add?</h3><p>Pasted text, or a .txt, .docx or .vtt file, including transcripts exported from Zoom or Teams.</p></div><div><h3>Does it join my calls?</h3><p>Not yet. A Zoom and Teams bot is planned.</p></div><div><h3>Does it email people by itself?</h3><p>No. You check the summary and press send.</p></div><div><h3>Where do my notes go?</h3><p>To your organization’s private space, and to Google’s Gemini AI, which finds the tasks. <span class="fill" data-fill="data policy">Link to your data policy</span></p></div></div></div></section></main>
+<footer class="end"><div class="container"><div class="last"><h2>Start with last week’s notes</h2><a class="btn" href="Signup.dc.html">Create account</a></div><p class="mark" aria-hidden="true">Task Manager</p><nav class="foot" aria-label="Footer"><a class="text" href="#life">Follow one task</a><a class="text" href="Signin.dc.html">Sign in</a></nav></div></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4102}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
