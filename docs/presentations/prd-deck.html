@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Task Manager PRD</title>
+<meta name="claude:search" content="A slide presentation of the product requirements for Task Manager, a web app that turns meeting notes into owned, dated tasks. Covers the problem, users, requirements, risks and roadmap. Move through it with the arrow keys or the Previous and Next buttons. Warm off-white slides with black type and red for late work.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--u:min(1vw,1.78vh);--paper:oklch(97% .006 55);--paper2:oklch(94.5% .007 55);--cotton:oklch(98.8% .0045 80);--ink:oklch(21% .012 38);--muted:oklch(47% .013 45);--rule:oklch(84% .01 55);--late:oklch(52% .19 27);--board:oklch(22% .011 40);--light:oklch(96.5% .006 70);--body:clamp(16px,calc(1.75*var(--u)),36px);--small:clamp(13px,calc(1.1*var(--u)),21px);--sub:clamp(19px,calc(2.25*var(--u)),46px);--gap:clamp(20px,calc(3*var(--u)),60px)}
+*,*::before,*::after{box-sizing:border-box}*{min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 var(--body)/1.45 "Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+h1{font-size:clamp(38px,calc(6.2*var(--u)),124px);line-height:1;letter-spacing:-.035em}
+h2{font-size:clamp(30px,calc(3.9*var(--u)),78px);line-height:1.05;letter-spacing:-.03em}
+h3{font-size:var(--sub);line-height:1.2;letter-spacing:-.015em}
+b{font-weight:600}img{display:block;max-width:100%}
+#deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(4.4*var(--u)) max(5.5vw,20px) calc(3.5*var(--u) + 60px);display:flex;flex-direction:column;gap:calc(3.2*var(--u));background:var(--paper)}
+.s.tint{background:var(--paper2)}.s.dark{background:var(--board);color:var(--light)}
+.s>.grow{flex:1;display:grid;align-content:center}
+.lead{font-size:var(--sub);line-height:1.35;max-width:34em;text-wrap:pretty}
+.quiet{color:var(--muted)}.dark .quiet{color:oklch(78% .01 60)}.small{font-size:var(--small)}.late{color:var(--late);font-weight:600}
+.head{display:grid;gap:calc(1.2*var(--u))}.head h2{max-width:20em}
+.brand{font-weight:600;letter-spacing:-.02em;display:flex;justify-content:space-between;gap:20px}.brand span{font-weight:400;letter-spacing:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap) calc(5*var(--u))}
+.cols{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:var(--gap)}
+.cols>*{border-top:2px solid var(--ink);padding-top:calc(1.4*var(--u));display:grid;gap:calc(.9*var(--u));align-content:start}
+.dark .cols>*{border-color:var(--light)}
+.rows>*{border-top:1px solid var(--rule);padding-block:calc(1.35*var(--u));display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px var(--gap);align-items:baseline}
+.rows>*:last-child{border-bottom:1px solid var(--rule)}
+.list{display:grid;gap:calc(.9*var(--u))}
+/* thread */
+.th{display:grid;gap:0}
+.th>div{line-height:1.3;display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,6fr) minmax(0,1.5fr);gap:calc(2*var(--u));align-items:center;border-top:1px solid var(--rule);padding-block:calc(1.5*var(--u))}
+.th>.hd{border:0;padding-block:0 calc(.8*var(--u));font-size:var(--small);color:var(--muted);align-items:end}
+.tr{position:relative;height:calc(2.6*var(--u));min-height:26px;margin-inline:14px 8px}
+.tr i{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--ink)}
+.tr i.r{height:10px;margin-top:-5px;background:var(--late)}
+.tr i.d{height:0;margin-top:-1px;background:none;border-top:2px dashed var(--muted)}
+.tr b{position:absolute;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--paper);border:4px solid var(--ink)}
+.tr b.r{border-color:var(--late)}
+.tr b.n{width:30px;height:30px;margin:-15px;background:var(--ink);color:#fff;border:0;font-size:15px;line-height:30px;text-align:center}.tr b.n.r{background:var(--late)}
+.tr span{position:absolute;transform:translateX(-50%);bottom:0;white-space:nowrap}
+.big{display:grid;grid-template-columns:repeat(4,1fr);margin-top:calc(2*var(--u))}
+.big>div{position:relative;padding:calc(6*var(--u)) calc(2*var(--u)) 0 0;display:grid;gap:calc(.7*var(--u));align-content:start}
+.big>div::before{content:"";position:absolute;top:calc(1.7*var(--u) - 3px);left:0;right:0;height:6px;background:var(--ink)}
+.big>.r::before{height:16px;top:calc(1.7*var(--u) - 8px);background:var(--late)}
+.big>.end::before{background:none;height:0;border-top:3px dashed var(--muted);top:calc(1.7*var(--u) - 1px);right:-6vw}
+.big>div::after{content:"";position:absolute;top:0;left:0;width:calc(3.4*var(--u));height:calc(3.4*var(--u));border-radius:50%;background:var(--paper);border:calc(.65*var(--u)) solid var(--ink)}
+.big>.rr::after{border-color:var(--late)}.big>.end::after{background:var(--late);border-color:var(--late)}
+/* notes to items */
+.notes p{padding-block:calc(.9*var(--u));font-size:var(--sub);line-height:1.4}.notes u{text-decoration-thickness:2px;text-underline-offset:.25em}
+.items>*{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr) minmax(0,.62fr);gap:16px;border-top:1px solid var(--ink);padding-block:calc(1.5*var(--u));align-items:baseline}
+.items>*:last-child{border-bottom:1px solid var(--ink)}
+.ask{white-space:nowrap;font-size:.92em;font-weight:600;border-bottom:2px dashed var(--ink);justify-self:start}
+/* screens */
+.shot{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:calc(4*var(--u));align-items:center}
+.shot .txt{display:grid;gap:calc(2*var(--u))}
+.shot figure{display:grid;gap:10px;justify-items:start}
+.shot img{width:auto;height:auto;max-height:calc(100vh - 190px);border:1px solid var(--rule);border-radius:10px;box-shadow:0 18px 40px -22px oklch(20% .03 50/.45)}
+figcaption{font-size:var(--small);color:var(--muted)}
+/* build plan */
+.gantt{font-size:clamp(16px,calc(1.45*var(--u)),29px)}.gantt>*{display:grid;grid-template-columns:minmax(0,4.6fr) minmax(0,6fr) minmax(0,3.2fr);gap:calc(2*var(--u));align-items:center;border-top:1px solid var(--rule);padding-block:calc(1.05*var(--u))}
+.gantt>*:last-child{border-bottom:1px solid var(--rule)}
+.bar{height:calc(2.8*var(--u));min-height:26px;position:relative;background:linear-gradient(var(--rule),var(--rule)) 0/1px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) 100%/1px 100% no-repeat}
+.bar i{position:absolute;inset-block:0;border:2px solid var(--ink);border-radius:5px;font:600 var(--small)/1 inherit;font-style:normal;display:grid;place-items:center;white-space:nowrap;font-size:var(--small)}
+.bar i.on{background:var(--ink);color:#fff}
+.zero{font-size:clamp(96px,calc(17*var(--u)),340px);line-height:.8;letter-spacing:-.06em;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(3*var(--u)) var(--gap);counter-reset:s}
+.steps li{counter-increment:s;border-top:2px solid var(--ink);padding-top:calc(1.2*var(--u))}
+.steps li::before{content:counter(s);display:block;font-size:var(--sub);font-weight:600;margin-bottom:.3em}
+/* controls */
+nav{position:fixed;inset:auto 0 0;display:flex;align-items:center;gap:8px;padding:8px max(5.5vw,20px);background:inherit;font-size:14px;color:var(--muted)}
+nav.on-dark{background:var(--board);color:oklch(78% .01 60)}nav.on-tint{background:var(--paper2)}nav:not(.on-dark,.on-tint){background:var(--paper)}
+nav p{margin-right:auto}
+nav button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:6px;height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+nav button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid oklch(54% .17 30);outline-offset:2px}
+@media(max-width:820px){.two,.shot{grid-template-columns:minmax(0,1fr)!important;align-items:start;align-content:start}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.s{gap:26px;padding-top:28px;padding-bottom:88px}.s>.grow{align-content:start}
+.th>div{grid-template-columns:minmax(0,1fr) auto}.th .tr{grid-column:1/-1;grid-row:2}.th .hd{display:none}
+.big{grid-template-columns:minmax(0,1fr);gap:0}.big>div{padding:0 0 26px 48px}.big>div::before,.big>.r::before{top:0;bottom:0;left:11px;right:auto;width:6px;height:auto}.big>.r::before{left:7px;width:14px}.big>.end::before{display:none}.big>div::after{width:28px;height:28px;border-width:6px}
+.gantt>*{grid-template-columns:minmax(0,1fr)}.gantt>*{gap:6px}.rows>*{grid-template-columns:minmax(0,1fr)}.shot img{max-height:none}.head,.list,.shot .txt{gap:12px}.rows>*,.items>*,.th>div{padding-block:12px}.cols>*{padding-top:12px;gap:8px}}
+@media(prefers-reduced-motion:no-preference){#deck{scroll-behavior:smooth}}
+@media print{@page{size:1280px 720px;margin:0}html,body{height:auto;overflow:visible}#deck{display:block;height:auto;overflow:visible}.s{width:1280px;height:720px;break-after:page;overflow:hidden}nav{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<main id="deck">
+<section aria-label="Slide 1" class="s"><p class="brand"><b style="display:inline-flex;align-items:center;gap:.5em"><svg aria-hidden="true" viewBox="0 0 64 64" style="width:1.5em;height:1.5em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M35 10H18A10 10 0 0 0 8 20V36A10 10 0 0 0 18 46H20V56L32 46H46A10 10 0 0 0 56 36V29" stroke-width="6"/><path d="M21 27 30 36 53 11" stroke-width="7"/></svg>Task Manager</b><span class="quiet">Product requirements, December 2026</span></p>
+<div class="grow" style="gap:calc(4*var(--u))"><div class="two" style="align-items:end;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)"><h1>No action item falls through between meetings</h1><p class="lead">A web app that turns meeting notes into owned, dated tasks, and brings unfinished ones into the next meeting.</p></div>
+<div class="th"><div class="hd"><span>Task and owner</span><div class="tr"><span style="left:0%">3 Dec</span><span style="left:27%">10 Dec</span><span style="left:54%">17 Dec</span><span style="left:81%">Today</span></div><span>Due</span></div><div><div><b>Confirm launch date with legal</b><br><span class="small quiet">Elena Novak</span></div><div class="tr"><i class="" style="left:0%;width:27%"></i><i class="r" style="left:27%;width:54%"></i><i class="d" style="left:81%;width:19%"></i><b class="" style="left:0%"></b><b class="" style="left:27%"></b><b class="r" style="left:54%"></b><b class="n r" style="left:81%">3</b></div><div class="late">14 days late</div></div><div><div><b>Fix checkout error on mobile</b><br><span class="small quiet">Marcus Lee</span></div><div class="tr"><i class="" style="left:27%;width:30.9%"></i><i class="r" style="left:57.9%;width:23.1%"></i><i class="d" style="left:81%;width:19%"></i><b class="" style="left:27%"></b><b class="" style="left:54%"></b><b class="n r" style="left:81%">2</b></div><div class="late">6 days late</div></div></div></div></section>
+
+<section aria-label="Slide 2" class="s tint"><div class="head"><h2>Notes are written once and never revisited</h2><p class="lead">The meeting ends, the document is closed, and the commitments inside it have nowhere to go.</p></div>
+<div class="grow"><div class="cols"><div><h3>Owners get lost</h3><p>“Someone should draft one.” Everyone agrees, and nobody is named.</p></div><div><h3>Deadlines get lost</h3><p>“By Wednesday” stays in the notes. No list or reminder ever sees it.</p></div><div><h3>The next meeting starts from zero</h3><p>Last week’s open items come back only if somebody remembers them.</p></div></div></div></section>
+
+<section aria-label="Slide 3" class="s"><div class="head"><h2>It reads the notes a team already takes</h2></div>
+<div class="grow"><div class="two" style="align-items:center"><div class="notes"><p><b>Marcus:</b> <u>I’ll book the demo room by Wednesday.</u></p><p><b>Sam:</b> <u>We still need a rollback plan before launch.</u></p><p><b>Priya:</b> <u>I’ll send the launch email round on Monday.</u></p></div>
+<div class="items"><div><h3>Book the demo room</h3><p>Marcus Lee</p><p>Wed 30 Dec</p></div><div><h3>Draft a rollback plan</h3><p class="ask">Who owns it?</p><p class="ask">By when?</p></div><div><h3>Send the launch email</h3><p>Priya Rao</p><p>Mon 28 Dec</p></div></div></div></div>
+<p class="lead">When the notes don’t name an owner or a date, the product asks. It doesn’t guess.</p></section>
+
+<section aria-label="Slide 4" class="s"><div class="head"><h2>A late task stays in view until someone closes it</h2><p class="lead">One task, followed across four weekly meetings.</p></div>
+<div class="grow"><div class="big"><div><h3>3 December</h3><p>Elena agrees to confirm the launch date by the 10th.</p></div><div class="r"><h3>10 December</h3><p>It isn’t done. From here the line is red.</p></div><div class="r rr"><h3>17 December</h3><p>It opens the next meeting without anyone adding it.</p></div><div class="end"><h3>24 December</h3><p><span class="late">14 days late.</span> It carries on to the next meeting until it’s closed.</p></div></div></div>
+<p class="small quiet">Illustrative example.</p></section>
+
+<section aria-label="Slide 5" class="s tint"><div class="head"><h2>Four people, one shared record of what was agreed</h2></div>
+<div class="grow"><div class="rows"><div><h3>Meeting organizer</h3><p>Creates the meeting, adds the notes and checks the drafted items.</p></div><div><h3>Task owner</h3><p>Sees every task, updates the status, and gets an email reminder the day before a task is due.</p></div><div><h3>Team lead</h3><p>Sees the board across meetings, and everything overdue.</p></div><div><h3>Organization owner</h3><p>Adds people to the organization by email and removes them.</p></div></div></div></section>
+
+<section aria-label="Slide 6" class="s"><div class="head"><h2>The requirements cover the path from notes to done</h2></div>
+<div class="grow"><div class="cols" style="--n:4"><div><h3>Capture</h3><ul class="list"><li>Create a meeting with a date and attendees</li><li>Add notes as text or a file</li><li>Draft items with an owner, due date and priority</li></ul></div><div><h3>Check</h3><ul class="list"><li>Flag a missing owner or date as “needs input”</li><li>Edit, reassign, reschedule or delete before saving</li><li>Give every saved task a due date and an owner with an email address</li></ul></div><div><h3>Follow through</h3><ul class="list"><li>Change status by drag and drop on a board</li><li>Carry unfinished items forward and highlight late ones</li><li>Send summary emails only after a person confirms</li><li>Log who changed what, and when</li></ul></div><div><h3>Work as a team</h3><ul class="list"><li>Many users in one organization</li><li>Every user sees all its tasks after signing in</li><li>Sort by status, priority, due date and more</li><li>Remind the owner by email 24 hours before the due date</li></ul></div></div></div></section>
+
+<section aria-label="Slide 7" class="s dark"><div class="head"><h2>People stay in control of what the AI does</h2></div>
+<div class="grow"><div class="cols"><div><h3>A person checks every draft</h3><p>Drafted items are saved only after someone has reviewed them.</p></div><div><h3>Summaries wait for a person</h3><p>The organizer reads the summary and confirms before it goes out. Only due-date reminders are automatic, and they go to the task owner alone.</p></div><div><h3>Privacy comes before customers</h3><p>Notes are processed by Google’s Gemini. A data policy will be in place before any real customer uses the app.</p></div></div></div></section>
+
+<section aria-label="Slide 8" class="s"><div class="head"><h2>The main risks are known, and each has a response</h2></div>
+<div class="grow"><div class="rows"><div><h3>The AI misses an owner or a date</h3><p>The review step and “needs input” flags catch it before saving.</p></div><div><h3>Meeting content is sensitive</h3><p>State a data policy before any real customer uses the app.</p></div><div><h3>Free services limit or pause the demo</h3><p>Open the dashboard the day before, and keep a backup video.</p></div><div><h3>Work drifts toward a live meeting bot</h3><p>Keep it on the roadmap until the core product is proven.</p></div></div></div></section>
+
+<section aria-label="Slide 9" class="s tint"><div class="head"><h2>After the demo, the product moves closer to the meeting</h2></div>
+<div class="grow"><div class="cols" style="--n:4"><div><h3>Demo</h3><p class="quiet">Prove the loop</p><p>Notes to reviewed items, a shared sortable task list, reminders, carry-over, board and summary email.</p></div><div><h3>Phase 2</h3><p class="quiet">Fit the working week</p><p>Calendar import, recurring meetings, and Zoom or Teams transcript import.</p></div><div><h3>Phase 3</h3><p class="quiet">Join the call</p><p>A live bot for Zoom and Teams, with voice-to-text.</p></div><div><h3>Phase 4</h3><p class="quiet">Sell to organizations</p><p>Multi-organization SaaS, billing, SSO, analytics, and Jira and ServiceNow integrations.</p></div></div></div></section>
+
+<section aria-label="Slide 10" class="s dark"><p class="brand"><b style="display:inline-flex;align-items:center;gap:.5em"><svg aria-hidden="true" viewBox="0 0 64 64" style="width:1.5em;height:1.5em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M35 10H18A10 10 0 0 0 8 20V36A10 10 0 0 0 18 46H20V56L32 46H46A10 10 0 0 0 56 36V29" stroke-width="6"/><path d="M21 27 30 36 53 11" stroke-width="7"/></svg>Task Manager</b></p><div class="grow" style="gap:calc(3*var(--u))"><h1 style="max-width:11em">Every task has an owner, a date and an ending</h1><p class="lead">The MVP presentation shows how the product works and what is built so far.</p></div></section>
+</main>
+<nav aria-label="Slides"><p id="count" aria-live="polite"></p><button id="full">Full screen</button><button id="prev">Previous</button><button id="next">Next</button></nav>
+<script>
+{
+const deck=document.getElementById('deck'),S=[...deck.children],nav=document.querySelector('nav'),count=document.getElementById('count'),prev=document.getElementById('prev'),next=document.getElementById('next'),full=document.getElementById('full');
+let cur=0;
+const show=i=>{cur=i;count.textContent=`${i+1} of ${S.length}`;prev.disabled=i===0;next.disabled=i===S.length-1;nav.className=S[i].classList.contains('dark')?'on-dark':S[i].classList.contains('tint')?'on-tint':''};
+const go=(i,jump)=>{i=Math.max(0,Math.min(S.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:jump?'instant':'auto'});show(i);try{history.replaceState(null,'','#slide-'+(i+1))}catch{}};
+const fromHash=()=>{const m=/^#slide-(\d+)$/.exec(location.hash);go(m?m[1]-1:0,true)};
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){show(i);try{history.replaceState(null,'','#slide-'+(i+1))}catch{}}},120)});
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+full.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch(()=>{full.hidden=true})};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(k===' '&&e.target.closest('button'))return;
+const to={ArrowRight:cur+1,PageDown:cur+1,' ':cur+1,ArrowLeft:cur-1,PageUp:cur-1,Home:0,End:S.length-1}[k];if(to!==undefined){e.preventDefault();go(to)}else if(k==='f')full.click()});
+addEventListener('hashchange',fromHash);addEventListener('resize',()=>go(cur,true));fromHash();
+}
+</script></body></html>

@@ -1,30 +1,27 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
-import { signOut } from "@/app/login/actions";
+import { Logo } from "@/components/logo";
+import { TopNav } from "@/components/top-nav";
+import { getMembers, getOrganization, memberName, requireUser } from "@/lib/auth";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/meetings" className="font-semibold">Task Manager</Link>
-          <Link href="/meetings/new" className="btn-link">New meeting</Link>
-          <div className="ml-auto flex items-center gap-4 text-sm text-slate-600">
-            <Suspense>
-              <UserEmail />
-            </Suspense>
-            <form action={signOut}>
-              <button className="btn-link">Sign out</button>
-            </form>
-          </div>
+    <div className="app">
+      <div className="top">
+        <div className="wrap">
+          <Link href="/tasks" className="brand"><Logo /> Task Manager</Link>
+          <Suspense><Menu /></Suspense>
         </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
-    </>
+      </div>
+      {children}
+    </div>
   );
 }
 
-async function UserEmail() {
-  return <span>{(await requireUser()).email}</span>;
+async function Menu() {
+  const user = await requireUser();
+  const organization = await getOrganization();
+  if (!organization) return <span className="end">{user.email}</span>;
+  const me = (await getMembers(organization.id)).find((m) => m.user_id === user.id);
+  return <TopNav name={me ? memberName(me) : user.email} email={user.email} />;
 }

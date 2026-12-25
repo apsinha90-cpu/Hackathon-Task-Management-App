@@ -1,10 +1,14 @@
 import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { isoDate, PRIORITIES, type DraftItem, type ExtractInput } from "./action-items";
+import { isoDate, MAX_QUOTE_LENGTH, PRIORITIES, type DraftItem, type ExtractInput } from "./action-items";
 
 // Has a free tier: https://ai.google.dev/gemini-api/docs/pricing
 const MODEL = "gemini-helium";
+
+// The library retries quietly while Gemini is overloaded, and can overrun this by several
+// seconds. It has to end before the page's 60-second limit.
+const TIMEOUT_MS = 45_000;
 
 /** An error whose message is safe to show to the user. */
 export class ExtractionError extends Error {}
@@ -18,6 +22,7 @@ Rules:
 - owner: who is responsible. If they are in the attendee list, copy that name exactly. If they are named but not in the list, use the name in the notes. If nobody is clearly responsible, use null.
 - due_date: YYYY-MM-DD. Resolve relative dates such as "Friday" or "next week" from the meeting date. If the notes give no deadline, use null.
 - priority: low, medium or high, judged from stated urgency or impact. If the notes give no indication, use null.
+- quote: the one sentence in the notes that the task comes from, copied character for character, without the speaker's name.
 - Never guess a missing value. Null is the correct answer when the notes do not say.
 - If there are no action items, return an empty list.`;
 
@@ -33,8 +38,9 @@ const responseSchema = {
           owner: { type: ["string", "null"] },
           due_date: { type: ["string", "null"], description: "YYYY-MM-DD, or null" },
           priority: { type: ["string", "null"], enum: [...PRIORITIES, null] },
+          quote: { type: ["string", "null"], description: "Copied exactly from the notes" },
         },
-        required: ["title", "owner", "due_date", "priority"],
+        required: ["title", "owner", "due_date", "priority", "quote"],
       },
     },
   },
@@ -49,6 +55,7 @@ const responseParser = z.object({
       owner: z.string().trim().min(1).nullable().catch(null),
       due_date: isoDate.nullable().catch(null),
       priority: z.enum(PRIORITIES).nullable().catch(null),
+      quote: z.string().trim().min(1).max(MAX_QUOTE_LENGTH).nullable().catch(null),
     }),
   ),
 });
@@ -74,7 +81,7 @@ export async function extractActionItems(input: ExtractInput): Promise<DraftItem
         `Meeting notes:\n<notes>\n${input.notes}\n</notes>`,
       ].join("\n\n"),
       response_format: { type: "text", mime_type: "application/json", schema: responseSchema },
-    });
+    }, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     output = interaction.output_text;
   } catch (error) {
     // Log the status only: the full error can contain request details.
@@ -87,7 +94,7 @@ export async function extractActionItems(input: ExtractInput): Promise<DraftItem
     if (status === 400 || status === 401 || status === 403) {
       throw new ExtractionError("Gemini rejected the request. Check GEMINI_API_KEY in .env.local.");
     }
-    throw new ExtractionError("Gemini is unavailable right now. Try again shortly.");
+    throw new ExtractionError("Gemini is busy or unavailable right now.");
   }
 
   try {
@@ -96,6 +103,8 @@ export async function extractActionItems(input: ExtractInput): Promise<DraftItem
       owner: item.owner,
       dueDate: item.due_date,
       priority: item.priority,
+      // A quote that is not really in the notes is dropped, never shown.
+      quote: item.quote && input.notes.includes(item.quote) ? item.quote : null,
     }));
   } catch {
     throw new ExtractionError("Gemini returned an answer that could not be read. Try again.");
