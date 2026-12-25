@@ -30,6 +30,10 @@ The editable canvas is at https://claude.ai/artifact/PNbXxwt1E6vNA43cKEfT89 (pri
 | [Setup: organization](screens/13-setup-organization.html) | Step 1 after the first sign-in | [PNG](images/13-setup-organization.png) |
 | [Setup: first meeting](screens/14-setup-meeting.html) | Step 2: title, date, people and notes | [PNG](images/14-setup-meeting.png) |
 
+## Logo
+
+Chosen 2026-12-24: [number 6, the meeting tick](logo/6-meeting.svg). The other ideas are kept for reference.
+
 ## Rules
 
 - **Always show where you are.** The menu, the location trail and the meeting name stay on every step of a meeting.
