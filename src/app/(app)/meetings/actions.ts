@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import {
   extractInput,
   saveMeetingInput,
@@ -9,27 +10,11 @@ import {
   type SaveMeetingInput,
 } from "@/lib/action-items";
 import { getOrganization, requireUser } from "@/lib/auth";
+import { sendEmails } from "@/lib/email";
 import { ExtractionError, extractActionItems } from "@/lib/gemini";
+import { buildSummary } from "@/lib/summary";
 import { createClient } from "@/lib/supabase/server";
-
-export type OrganizationState = { error?: string };
-
-export async function createOrganization(
-  _: OrganizationState,
-  formData: FormData,
-): Promise<OrganizationState> {
-  await requireUser();
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name || name.length > 120) return { error: "Enter a name of up to 120 characters." };
-
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("create_organization", { p_name: name });
-  if (error) {
-    console.error("create_organization failed", error.code);
-    return { error: "Could not create the organization. Has the database migration been run?" };
-  }
-  redirect("/meetings");
-}
+import { getWorkspace, meetingView } from "@/lib/workspace";
 
 export async function draftActionItems(
   input: ExtractInput,
@@ -53,7 +38,7 @@ export async function saveMeeting(input: SaveMeetingInput): Promise<{ error: str
 
   const meeting = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.rpc("save_meeting", {
+  const { data: id, error } = await supabase.rpc("save_meeting", {
     p_organization_id: organization.id,
     p_title: meeting.title,
     p_meeting_date: meeting.meetingDate,
@@ -64,11 +49,45 @@ export async function saveMeeting(input: SaveMeetingInput): Promise<{ error: str
       owner_index: item.ownerIndex,
       due_date: item.dueDate,
       priority: item.priority,
+      quote: item.quote,
     })),
+    p_meeting_id: meeting.meetingId,
   });
   if (error) {
     console.error("save_meeting failed", error.code);
+    if (error.code === "PGRST202" && meeting.meetingId) {
+      return { error: "Adding notes to a saved meeting needs the task_history database migration. See README.md." };
+    }
+    if (error.code === "P0002") {
+      return { error: "Someone already added notes to this meeting. Open it again to see them." };
+    }
     return { error: "Could not save the meeting. Nothing was saved, so you can try again." };
   }
-  redirect("/meetings");
+  redirect(meeting.notes ? `/meetings/${id}/summary` : `/meetings/${id}`);
+}
+
+export async function sendSummary(
+  meetingId: string,
+  attendeeIds: string[],
+): Promise<{ sent: number } | { error: string }> {
+  const ids = z.array(z.uuid()).min(1).max(100).safeParse(attendeeIds);
+  if (!ids.success) return { error: "Choose at least one person." };
+  const workspace = await getWorkspace();
+  const view = workspace && meetingView(workspace, meetingId);
+  if (!view) return { error: "This meeting no longer exists." };
+
+  // Only people from this meeting can get its summary.
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("attendees")
+    .select("email")
+    .eq("meeting_id", meetingId)
+    .in("id", ids.data)
+    .not("email", "is", null)
+    .overrideTypes<{ email: string }[], { merge: false }>();
+  if (error || !data.length) return { error: "The people for this meeting couldn’t be loaded." };
+
+  const to = [...new Set(data.map((a) => a.email.toLowerCase()))];
+  const failure = await sendEmails(to, buildSummary(workspace, view));
+  return failure ? { error: failure } : { sent: to.length };
 }

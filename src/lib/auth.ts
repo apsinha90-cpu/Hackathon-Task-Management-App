@@ -16,23 +16,49 @@ export const requireUser = cache(async () => {
   return { id: data.claims.sub, email: data.claims.email ?? "" };
 });
 
-/** The user's first organization, or null if they have not created one yet. */
+/** The user's first organization, or null if they have not joined or created one yet. */
 export const getOrganization = cache(async () => {
   const user = await requireUser();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("organization_members")
-    .select("organization_id, organizations(name)")
+    .select("organization_id, role, organizations(name, timezone)")
     .eq("user_id", user.id)
     .order("created_at")
     .limit(1)
     .overrideTypes<
-      { organization_id: string; organizations: { name: string } }[],
+      {
+        organization_id: string;
+        role: "owner" | "member";
+        organizations: { name: string; timezone: string };
+      }[],
       { merge: false }
     >();
   if (error) {
     throw new Error(`Could not load your organization (${error.code}).`);
   }
   const row = data[0];
-  return row ? { id: row.organization_id, name: row.organizations.name } : null;
+  return row ? { id: row.organization_id, role: row.role, ...row.organizations } : null;
 });
+
+export type Member = {
+  user_id: string;
+  email: string;
+  name: string | null;
+  role: "owner" | "member";
+};
+
+export async function getMembers(organizationId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organization_members")
+    .select("user_id, email, name, role")
+    .eq("organization_id", organizationId)
+    .order("created_at")
+    .overrideTypes<Member[], { merge: false }>();
+  if (error) throw new Error(`Could not load the team (${error.code}).`);
+  return data;
+}
+
+/** Falls back to the first part of the email until the member sets a name. */
+export const memberName = (member: Member) => member.name ?? member.email.split("@")[0];

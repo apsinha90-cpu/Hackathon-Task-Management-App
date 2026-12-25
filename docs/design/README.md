@@ -1,6 +1,6 @@
 # Task Manager UI design
 
-Status: draft, not yet built into the app. Made 2026-12-24.
+Status: built into the app on 2026-12-25. Made 2026-12-24. The app's copy of the styles is in `src/app/styles`.
 
 Open [the landing page](screens/8-landing.html) in a browser and choose Create account to follow the whole path: account, setup, first meeting, review. The font loads from Google Fonts, so the first view needs internet access.
 
@@ -56,12 +56,14 @@ Chosen 2026-12-24: [number 6, the meeting tick](logo/6-meeting.svg). The other i
 
 All values are in [tokens.css](screens/tokens.css); the components are in [app.css](screens/app.css), [entry.css](screens/entry.css) (sign-in and setup) and [landing.css](screens/landing.css).
 
-## Not real yet
+## Where the app differs
 
-- Buttons, filters and drag and drop are drawn only. People and tasks are made up.
-- The search box and linking repeat meetings into a series are not in the demo scope of the [PRD](../PRD.md). The meeting thread needs a basic version of that link.
-- The Activity screen and a password reset have not been designed. The app has no password reset yet either.
-- The landing page needs a real data policy to link to. The gap is marked with a dashed outline.
-- The landing page is not in the [PRD](../PRD.md). Today `/` redirects to the app, so building it means changing that route.
+- People and tasks in these files are made up, and their buttons are drawn only.
+- **Added to the menu:** Tasks, the sortable list everyone sees after signing in. Team and settings is in the account menu.
+- **Search** finds tasks by title, owner or meeting. It does not jump to other pages.
+- **Repeat meetings** are linked by having the same title.
+- **Emails are required for task owners**, for reminders. The drawn setup screen calls them optional.
+- **The landing page** says reminders are automatic, and explains where notes go instead of linking to a data policy, which does not exist yet.
+- Activity and Team were not drawn. They use the same styles. There is no password reset yet.
 
 `canvas/` holds the source of each canvas artboard, for restoring or editing the canvas. The look is based on the Coral theme from [Hallmark](https://github.com/Nutlope/hallmark) (MIT).

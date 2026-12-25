@@ -28,10 +28,12 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const { pathname } = request.nextUrl;
-  const isPublic = pathname === "/login" || pathname.startsWith("/auth/");
+  const isPublic = ["/", "/login", "/signup"].includes(pathname) || pathname.startsWith("/auth/");
 
-  if (!data?.claims && !isPublic) {
-    const redirect = NextResponse.redirect(new URL("/login", request.url));
+  // Signed-in people skip the landing page.
+  const target = data?.claims ? pathname === "/" && "/tasks" : !isPublic && "/login";
+  if (target) {
+    const redirect = NextResponse.redirect(new URL(target, request.url));
     // Keep any cookie changes, such as clearing an expired session.
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return redirect;
@@ -40,5 +42,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|icon.svg).*)"],
 };

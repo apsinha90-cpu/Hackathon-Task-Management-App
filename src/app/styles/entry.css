@@ -1,0 +1,43 @@
+/* Sign-in and setup, from docs/design/screens/entry.css. */
+.gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; }
+.gate > main { display: grid; grid-template-rows: auto 1fr; padding: var(--space-lg) var(--space-2xl) var(--space-2xl); }
+.gate .brand { font-size: var(--text-lg); display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
+.form { width: 100%; max-width: 400px; margin: auto; display: grid; gap: var(--space-lg); }
+.form h1 { max-width: 14ch; }
+.form p { font-size: var(--text-md); }
+.form form { display: grid; gap: var(--space-md); }
+.form .field { font-size: var(--text-sm); color: var(--color-ink); font-weight: 500; }
+.form .input { min-height: 44px; font-size: var(--text-md); font-weight: 400; }
+.form .btn { min-height: 44px; font-size: var(--text-md); }
+.input[aria-invalid="true"] { border-color: var(--color-error); }
+.help { font-size: var(--text-sm); font-weight: 400; color: var(--color-muted); }
+.form p.help { font-size: var(--text-sm); padding-block: var(--space-xs); }
+.help.bad { color: var(--color-error); }
+.other { border-top: 1px solid var(--color-rule); padding-top: var(--space-md); }
+.other a { display: inline-block; padding-block: var(--space-xs); font-weight: 600; }
+.note { border: 1px solid var(--color-error); border-radius: var(--radius-card); background: var(--late-soft); padding: var(--space-md); }
+.aside { background: var(--color-board); color: var(--color-board-type); padding: var(--space-2xl); display: grid; align-content: center; gap: var(--space-2xl); }
+.aside h2 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.06; max-width: 13ch; }
+.one { position: relative; height: 72px; margin-inline: var(--space-lg); }
+.one i { position: absolute; top: 20px; height: 6px; background: var(--color-board-type); left: var(--a); right: calc(100% - var(--b)); transform: translateY(-50%); }
+.one i.l { height: 12px; background: var(--color-accent); }
+.one b { position: absolute; top: 20px; left: var(--at); width: 24px; height: 24px; transform: translate(-50%, -50%); border-radius: var(--radius-pill); background: var(--color-board); border: 5px solid var(--color-board-type); }
+.one b.l { border-color: var(--color-accent); } .one b.f { background: var(--color-accent); border-color: var(--color-accent); }
+.one span { position: absolute; bottom: 0; left: var(--at); transform: translateX(-50%); white-space: nowrap; color: var(--color-rule-2); }
+.setup { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-2xl); padding-block: var(--space-2xl); align-items: start; }
+.setup .form { margin: 0; max-width: 560px; }
+.setup .form h1 { max-width: 20ch; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: var(--space-md); }
+.people { display: grid; gap: var(--space-xs); }
+.person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; gap: var(--space-xs); align-items: center; }
+.sofar { list-style: none; margin: 0 auto 0 0; padding: 0; display: flex; gap: var(--space-lg); }
+.sofar li { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-muted); white-space: nowrap; }
+.sofar li[aria-current] { color: var(--color-ink); font-weight: 600; }
+.facts3 { list-style: none; margin: 0; padding: 0; }
+.facts3 li { padding-block: var(--space-md); border-top: 1px solid var(--color-rule-2); font-size: var(--text-md); }
+.top .end { margin-left: auto; color: var(--color-rule-2); }
+.msgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl); padding-block: var(--space-xl) var(--space-2xl); }
+.msgs section { display: grid; gap: var(--space-md); align-content: start; border-top: 2px solid var(--color-ink); padding-top: var(--space-md); }
+.msgs .form { margin: 0; gap: var(--space-md); }
+@media (max-width: 60rem) { .gate, .setup, .msgs { grid-template-columns: minmax(0, 1fr); } .gate { min-height: 0; } .gate > main { padding-inline: var(--app-gutter); gap: var(--space-xl); } .aside { padding: var(--space-xl) var(--app-gutter); gap: var(--space-xl); } }
+@media (max-width: 44rem) { .two { grid-template-columns: minmax(0, 1fr); } .person { grid-template-columns: minmax(0, 1fr) 44px; } .person > :nth-child(2) { grid-row: 2; grid-column: 1; } .setup { padding-block: var(--space-xl); } }

@@ -26,7 +26,7 @@ Task Manager turns meeting notes into action items with a named owner and a due 
 
 - Create a meeting with title, date, and attendees.
 - Paste notes or upload a .txt, .docx, or transcript file (Zoom or Teams export).
-- AI extracts action items with owner, due date, and priority. Missing fields are marked "needs input".
+- AI extracts action items with owner, due date, and priority. A missing owner or date becomes a question; a missing priority starts at medium.
 - Review screen to edit, add, or delete items before saving.
 - Task board with To Do, In Progress, and Done columns.
 - Carry-over: unfinished items from earlier meetings appear on the next meeting, overdue ones in red.
@@ -46,10 +46,10 @@ Task Manager turns meeting notes into action items with a named owner and a due 
 1. Users can create meetings with a date and attendee list.
 2. Users can add notes as text or file upload.
 3. The system drafts action items with owner, due date, and priority.
-4. Items with no clear owner or date are flagged "needs input".
+4. Items with no clear owner or date ask for it, and saving waits for the answer.
 5. Users can edit, reassign, reschedule, or delete items before saving.
 6. The board supports drag-and-drop status changes.
-7. Unfinished items carry to the next meeting and are highlighted when overdue.
+7. Unfinished items carry to the next meeting with the same title and are highlighted when overdue.
 8. Every saved task has a due date.
 9. Summary emails go out only after the user confirms. Reminder emails are automatic.
 10. An activity log records who changed what and when.
@@ -69,7 +69,7 @@ Task Manager turns meeting notes into action items with a named owner and a due 
 | AI extraction | Google Gemini API (your key) | Free tier, usage limits shown in AI Studio |
 | Email | Resend test sender | Sends only to the account owner's email, which is bhushanwalde@gmail.com. Reminders to other task owners need a verified domain |
 | Code | GitHub private repo | Free |
-| Reminder schedule | Supabase Cron | Included; checks for due reminders every hour |
+| Reminder schedule | Supabase Cron | Included; checks for due reminders every 5 minutes |
 
 **Total cash cost for the demo: $0.** A domain for emailing other task owners would be extra.
 

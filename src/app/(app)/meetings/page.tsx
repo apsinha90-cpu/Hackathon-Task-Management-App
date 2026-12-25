@@ -1,83 +1,68 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { CreateOrganizationForm } from "@/components/create-organization-form";
-import type { Priority } from "@/lib/action-items";
-import { getOrganization } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { JoinOrCreateOrganization } from "@/components/join-or-create-organization";
+import { Icon, Page, streamed } from "@/components/ui";
+import { dayDate, plural } from "@/lib/dates";
+import { getWorkspace, isLate, seriesKey } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Meetings" };
 
-type MeetingRow = {
-  id: string;
-  title: string;
-  meeting_date: string;
-  action_items: {
-    id: string;
-    title: string;
-    due_date: string;
-    priority: Priority;
-    attendees: { name: string } | null;
-  }[];
-};
+export default streamed(async function MeetingsPage() {
+  const workspace = await getWorkspace();
+  if (!workspace) return <JoinOrCreateOrganization />;
+  const { organization, today, meetings, tasks } = workspace;
 
-export default function MeetingsPage() {
-  return (
-    <Suspense fallback={<p className="text-sm text-slate-600">Loading meetings…</p>}>
-      <Meetings />
-    </Suspense>
-  );
-}
-
-async function Meetings() {
-  const organization = await getOrganization();
-  if (!organization) return <CreateOrganizationForm />;
-
-  const supabase = await createClient();
-  const { data: meetings, error } = await supabase
-    .from("meetings")
-    .select("id, title, meeting_date, action_items(id, title, due_date, priority, attendees(name))")
-    .eq("organization_id", organization.id)
-    .order("meeting_date", { ascending: false })
-    .order("due_date", { referencedTable: "action_items" })
-    .limit(50)
-    .overrideTypes<MeetingRow[], { merge: false }>();
-  if (error) throw new Error(`Could not load meetings (${error.code}).`);
+  const openTasks = Map.groupBy(tasks.filter((t) => t.status !== "done"), (t) =>
+    seriesKey(meetings.get(t.meeting_id)?.title ?? ""));
+  const rows = [...workspace.series].map(([key, list]) => {
+    const open = openTasks.get(key) ?? [];
+    return {
+      key,
+      count: list.length,
+      // The meeting to open: the latest one held, or the first one planned.
+      current: list.findLast((m) => m.meeting_date <= today) ?? list[0],
+      next: list.find((m) => m.meeting_date > today),
+      open: open.length,
+      late: open.filter((t) => isLate(t, today)).length,
+    };
+  }).sort((a, b) => b.current.meeting_date.localeCompare(a.current.meeting_date));
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-4">
+    <Page crumbs={[{ label: organization.name, href: "/team" }, { label: "Meetings" }]}>
+      <header className="head">
         <div>
-          <h1 className="text-2xl font-semibold">Meetings</h1>
-          <p className="text-sm text-slate-600">{organization.name}</p>
+          <h1>Meetings</h1>
+          <p>Meetings with the same title are linked, so open tasks carry into the next one.</p>
         </div>
-        <Link href="/meetings/new" className="btn btn-primary">New meeting</Link>
-      </div>
-      {meetings.length === 0 && (
-        <p className="card text-sm text-slate-600">
-          No meetings yet. Create one to turn its notes into action items.
-        </p>
+        <Link href="/meetings/new" className="btn primary"><Icon name="plus" />New meeting</Link>
+      </header>
+      {rows.length === 0 ? (
+        <div className="blank">
+          <h2>No meetings yet</h2>
+          <p>Add one with its notes. You review every item before it’s saved.</p>
+        </div>
+      ) : (
+        <div className="agenda">
+          {rows.map(({ key, count, current, next, open, late }) => (
+            <div className="series" key={key}>
+              <div className="due">
+                <Link className="t" href={`/meetings/${current.id}`}>{current.title}</Link>
+                <span className="muted">{plural(count, "meeting")}</span>
+              </div>
+              <div className="due">
+                <span>{dayDate(current.meeting_date)}</span>
+                <span className="muted">{next ? `Next ${dayDate(next.meeting_date)}` : "Next not set"}</span>
+              </div>
+              <div className="due">
+                <span>{plural(open, "open item")}</span>
+                {late > 0 && <span className="late">{late} late</span>}
+              </div>
+              <Link className="btn" href={`/meetings/new?from=${current.id}`}
+                aria-label={`Add the next ${current.title}`}>Add next</Link>
+            </div>
+          ))}
+        </div>
       )}
-      {meetings.map((meeting) => (
-        <section key={meeting.id} className="card">
-          <h2 className="font-semibold">{meeting.title}</h2>
-          <p className="text-sm text-slate-600">{meeting.meeting_date}</p>
-          {meeting.action_items.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-600">No action items.</p>
-          ) : (
-            <ul className="mt-3 divide-y divide-slate-100 text-sm">
-              {meeting.action_items.map((item) => (
-                <li key={item.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-2">
-                  <span>{item.title}</span>
-                  <span className="text-slate-600">
-                    {item.attendees?.name ?? "No owner"} · due {item.due_date} · {item.priority}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
-    </div>
+    </Page>
   );
-}
+});
