@@ -4,6 +4,7 @@ import type { Priority, Status } from "./action-items";
 import { getOrganization } from "./auth";
 import { dayIn } from "./dates";
 import { createClient } from "./supabase/server";
+import type { Category, EmailConnection } from "./todo";
 
 // The most rows Supabase returns for one request by default.
 export const MAX_ROWS = 1000;
@@ -16,6 +17,9 @@ export type Task = {
   due_date: string;
   priority: Priority;
   status: Status;
+  is_urgent: boolean;
+  reminder_at: string | null;
+  category_id: string | null;
   source_quote: string | null;
   meeting_id: string;
   /** The day it was finished, in the organization's time zone. */
@@ -23,14 +27,19 @@ export type Task = {
   attendees: { id: string; name: string; email: string | null } | null;
   task_reminders: { due_date: string; email: string; status: "queued" | "sent" | "failed" }[];
 };
-type TaskRow = Omit<Task, "doneDay" | "source_quote"> & {
+type TaskRow = Omit<Task, "doneDay" | "source_quote" | "is_urgent" | "reminder_at" | "category_id"> & {
   updated_at: string;
+  is_urgent?: boolean | null;
+  reminder_at?: string | null;
+  category_id?: string | null;
   source_quote?: string | null;
   done_at?: string | null;
 };
 
 /** Meetings with the same title belong together. */
 export const seriesKey = (title: string) => title.trim().toLowerCase().replace(/\s+/g, " ");
+
+const isMissingRelation = (code?: string) => code === "42P01" || code === "PGRST205" || code === "42703";
 
 /** Everything the signed-in user's organization has, or null without an organization. */
 export const getWorkspace = cache(async () => {
@@ -39,11 +48,11 @@ export const getWorkspace = cache(async () => {
 
   const supabase = await createClient();
   // Open tasks first, so they are the ones kept if there are too many.
-  const loadTasks = (historyColumns: string) =>
+  const loadTasks = (extraColumns: string) =>
     supabase
       .from("action_items")
       .select(
-        `id, title, due_date, priority, status, meeting_id, updated_at, ${historyColumns}attendees(id, name, email), task_reminders(due_date, email, status)`,
+        `id, title, due_date, priority, status, meeting_id, updated_at, ${extraColumns}attendees(id, name, email), task_reminders(due_date, email, status)`,
       )
       .eq("organization_id", organization.id)
       .order("status")
@@ -51,7 +60,7 @@ export const getWorkspace = cache(async () => {
       .order("id")
       .limit(MAX_ROWS)
       .overrideTypes<TaskRow[], { merge: false }>();
-  const [meetings, tasks] = await Promise.all([
+  const [meetings, tasks, categoriesResult, connectionsResult] = await Promise.all([
     supabase
       .from("meetings")
       .select("id, title, meeting_date, created_at")
@@ -60,13 +69,41 @@ export const getWorkspace = cache(async () => {
       .order("created_at", { ascending: false })
       .limit(MAX_ROWS)
       .overrideTypes<Meeting[], { merge: false }>(),
-    loadTasks("source_quote, done_at, ").then((result) =>
-      // The task_history migration has not been run yet: go on without its columns.
-      result.error?.code === "42703" ? loadTasks("") : result,
+    loadTasks("is_urgent, reminder_at, category_id, source_quote, done_at, ").then((result) =>
+      // Fall back progressively if newer migrations have not been run yet.
+      result.error?.code === "42703"
+        ? loadTasks("source_quote, done_at, ").then((r2) =>
+            r2.error?.code === "42703" ? loadTasks("") : r2,
+          )
+        : result,
     ),
+    supabase
+      .from("task_categories")
+      .select("id, organization_id, parent_id, name, color, sort_order")
+      .eq("organization_id", organization.id)
+      .order("sort_order")
+      .order("name")
+      .overrideTypes<Category[], { merge: false }>(),
+    supabase
+      .from("user_email_connections")
+      .select(
+        "id, provider, account_email, status, reminders_enabled, daily_digest_enabled, daily_digest_time, weekly_recap_enabled, weekly_recap_day, connected_at",
+      )
+      .eq("organization_id", organization.id)
+      .overrideTypes<EmailConnection[], { merge: false }>(),
   ]);
   if (meetings.error) throw new Error(`Could not load meetings (${meetings.error.code}).`);
   if (tasks.error) throw new Error(`Could not load tasks (${tasks.error.code}).`);
+  if (categoriesResult.error && !isMissingRelation(categoriesResult.error.code)) {
+    throw new Error(`Could not load categories (${categoriesResult.error.code}).`);
+  }
+  if (connectionsResult.error && !isMissingRelation(connectionsResult.error.code)) {
+    throw new Error(`Could not load email connections (${connectionsResult.error.code}).`);
+  }
+
+  const todoFeaturesReady =
+    !isMissingRelation(categoriesResult.error?.code) &&
+    !isMissingRelation(connectionsResult.error?.code);
 
   const { timezone } = organization;
   const series = new Map<string, Meeting[]>();
@@ -80,8 +117,14 @@ export const getWorkspace = cache(async () => {
     meetings: new Map(meetings.data.map((m) => [m.id, m])),
     /** Meetings by series key, oldest first. */
     series,
-    tasks: tasks.data.map(({ updated_at, done_at, ...t }): Task => ({
+    categories: categoriesResult.data ?? [],
+    emailConnections: connectionsResult.data ?? [],
+    todoFeaturesReady,
+    tasks: tasks.data.map(({ updated_at, done_at, is_urgent, reminder_at, category_id, ...t }): Task => ({
       ...t,
+      is_urgent: Boolean(is_urgent),
+      reminder_at: reminder_at ?? null,
+      category_id: category_id ?? null,
       source_quote: t.source_quote ?? null,
       doneDay: t.status === "done" ? dayIn(timezone, done_at ?? updated_at) : null,
     })),

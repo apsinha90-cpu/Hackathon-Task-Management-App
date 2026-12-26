@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JoinOrCreateOrganization } from "@/components/join-or-create-organization";
 import { OwnerEmailForm, StatusSelect } from "@/components/task-controls";
+import { CategorySelect, UrgentToggle } from "@/components/todo-controls";
 import { Icon, Page, Who, streamed } from "@/components/ui";
 import { lateText, plural, relativeDay, shortDate } from "@/lib/dates";
+import { categoryPath } from "@/lib/todo";
 import { getWorkspace, isLate, MAX_ROWS, taskMeetings, type Task, type Workspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Tasks" };
@@ -123,15 +125,35 @@ function TaskRow({ task, workspace }: { task: Task; workspace: Workspace }) {
   const { raised, latest } = taskMeetings(workspace, task);
   const owner = task.attendees;
   const late = task.status === "done" ? "" : lateText(task.due_date, today);
+  const cat = categoryPath(workspace.categories, task.category_id);
   const reminder = task.task_reminders.find(
     (r) => r.due_date === task.due_date && r.email === owner?.email,
   );
   return (
     <tr>
       <td>
-        <Link className="t" href={`/meetings/${latest?.id ?? task.meeting_id}?item=${task.id}`}>
-          {task.title}
-        </Link>
+        <div className="todo-title-line">
+          <Link className="t" href={`/meetings/${latest?.id ?? task.meeting_id}?item=${task.id}`}>
+            {task.title}
+          </Link>
+          {task.is_urgent && <span className="urgent-badge">Urgent</span>}
+          {cat && (
+            <span className="cat-badge">
+              <i className="cat-dot" style={{ background: cat.color }} />
+              {cat.label}
+            </span>
+          )}
+        </div>
+        {workspace.categories.length > 0 && (
+          <div className="task-row-tools">
+            <CategorySelect
+              id={task.id}
+              title={task.title}
+              categoryId={task.category_id}
+              categories={workspace.categories}
+            />
+          </div>
+        )}
       </td>
       <td>
         <Who name={owner?.name} />
@@ -148,7 +170,12 @@ function TaskRow({ task, workspace }: { task: Task; workspace: Workspace }) {
           {reminder?.status === "failed" && <span>Reminder not delivered</span>}
         </div>
       </td>
-      <td>{task.priority[0].toUpperCase() + task.priority.slice(1)}</td>
+      <td>
+        <div className="task-priority-cell">
+          <span>{task.priority[0].toUpperCase() + task.priority.slice(1)}</span>
+          <UrgentToggle id={task.id} title={task.title} isUrgent={task.is_urgent} />
+        </div>
+      </td>
       <td><StatusSelect id={task.id} title={task.title} status={task.status} /></td>
       <td>{raised?.title}</td>
     </tr>

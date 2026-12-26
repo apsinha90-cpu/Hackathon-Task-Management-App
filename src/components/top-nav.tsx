@@ -7,8 +7,9 @@ import { signOut } from "@/app/login/actions";
 import { Icon, initials } from "./ui";
 
 const LINKS = [
-  ["/tasks", "Tasks"],
   ["/my-work", "My work"],
+  ["/summary", "7 AM Summary"],
+  ["/tasks", "Tasks"],
   ["/meetings", "Meetings"],
   ["/board", "Board"],
   ["/activity", "Activity"],
