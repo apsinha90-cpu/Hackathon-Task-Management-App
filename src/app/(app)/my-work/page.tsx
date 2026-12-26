@@ -206,7 +206,10 @@ export default streamed(async function MyWorkPage({
                 .
               </p>
             </div>
-            <Link href="/summary" className="btn">7 AM Summary</Link>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <Link href="/meetings/new" className="btn primary">From meeting notes</Link>
+              <Link href="/summary" className="btn">7 AM Summary</Link>
+            </div>
           </header>
 
           <QuickAddTaskForm

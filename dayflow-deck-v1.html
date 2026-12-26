@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dayflow To Do — Product &amp; MVP Deck (v1.0)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  color-scheme:light;
+  --u:min(1vw,1.78vh);
+  --paper:#faf8f5;
+  --paper2:#f2eee8;
+  --cotton:#ffffff;
+  --obsidian:#151423;
+  --ink:#1a1826;
+  --muted:#666075;
+  --rule:#e2dcd2;
+  --gem:#4f46e5;
+  --violet:#8b5cf6;
+  --claude:#d97757;
+  --late:#dc2626;
+  --ok:#0f766e;
+  --grad:linear-gradient(135deg,#4f46e5 0%,#8b5cf6 50%,#d97757 100%);
+  --body:clamp(15px,calc(1.55*var(--u)),30px);
+  --small:clamp(12px,calc(1.05*var(--u)),19px);
+  --sub:clamp(18px,calc(2.05*var(--u)),40px);
+  --gap:clamp(18px,calc(2.6*var(--u)),48px);
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 var(--body)/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-weight:700;text-wrap:balance}
+h1{font-size:clamp(34px,calc(5.2*var(--u)),102px);line-height:1.03;letter-spacing:-.035em}
+h2{font-size:clamp(26px,calc(3.4*var(--u)),68px);line-height:1.08;letter-spacing:-.03em}
+h3{font-size:var(--sub);line-height:1.2;letter-spacing:-.015em}
+#deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(3.8*var(--u)) max(5.5vw,22px) calc(3.2*var(--u) + 60px);display:flex;flex-direction:column;gap:calc(2.6*var(--u));background:
+  radial-gradient(800px 360px at 8% -4%,rgba(99,102,241,.08),transparent 60%),
+  radial-gradient(700px 340px at 94% 2%,rgba(217,119,87,.09),transparent 60%),
+  var(--paper)}
+.s.tint{background:var(--paper2)}
+.s.dark{background:radial-gradient(700px 360px at 15% 10%,rgba(99,102,241,.28),transparent 60%),radial-gradient(600px 320px at 90% 90%,rgba(217,119,87,.22),transparent 60%),var(--obsidian);color:#f6f3ee}
+.s>.grow{flex:1;display:grid;align-content:center;gap:var(--gap)}
+.brand{font-weight:700;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:var(--small)}
+.brand-id{display:inline-flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--grad);color:#fff;display:grid;place-items:center}
+.logo svg{width:16px;height:16px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:var(--sub);line-height:1.35;max-width:36em;color:var(--muted)}
+.dark .lead{color:#cfc9e2}
+.small{font-size:var(--small)}
+.quiet{color:var(--muted)}.dark .quiet{color:#b7b0cf}
+.late{color:var(--late);font-weight:700}
+.ok{color:var(--ok);font-weight:700}
+.head{display:grid;gap:calc(.9*var(--u))}
+.cols{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:var(--gap)}
+.card{background:var(--cotton);border:1px solid var(--rule);border-radius:14px;padding:calc(1.5*var(--u));display:grid;gap:calc(.6*var(--u));align-content:start}
+.dark .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:clamp(11px,calc(.9*var(--u)),14px);font-weight:700;background:linear-gradient(135deg,rgba(79,70,229,.12),rgba(217,119,87,.14));color:var(--ink)}
+.pill.ok{background:#ecfdf5;color:#0f766e}
+.pill.warn{background:#fffbeb;color:#b45309}
+.pill.late{background:#fef2f2;color:#dc2626}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.rows>*{border-top:1px solid var(--rule);padding-block:calc(1.0*var(--u));display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,7.5fr);gap:8px var(--gap);align-items:baseline}
+.rows>*:last-child{border-bottom:1px solid var(--rule)}
+.list{display:grid;gap:calc(.55*var(--u));font-size:var(--small)}
+.list li::before{content:"• ";color:var(--gem);font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1.8*var(--u));counter-reset:s}
+.steps li{counter-increment:s;background:var(--cotton);border:1px solid var(--rule);border-top:3px solid var(--gem);border-radius:12px;padding:calc(1.3*var(--u))}
+.steps li::before{content:"0" counter(s);display:block;font-weight:800;font-size:var(--small);color:var(--claude);margin-bottom:.3em}
+.zero{font-size:clamp(76px,calc(13*var(--u)),240px);line-height:.85;letter-spacing:-.06em;font-weight:800}
+nav{position:fixed;inset:auto 0 0;display:flex;align-items:center;gap:8px;padding:8px max(5.5vw,22px);font-size:13px;color:var(--muted);background:var(--paper);border-top:1px solid var(--rule)}
+nav.on-dark{background:var(--obsidian);color:#c7c1df;border-top-color:rgba(255,255,255,.12)}
+nav.on-tint{background:var(--paper2)}
+nav p{margin-right:auto}
+nav button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:7px;height:40px;min-width:44px;padding:0 13px;cursor:pointer}
+nav button:disabled{opacity:.35;cursor:default}
+@media(max-width:860px){.two,.cols,.steps,.rows>*{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="deck">
+
+<section aria-label="Slide 1" class="s">
+  <div class="brand">
+    <span class="brand-id">
+      <span class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="6" d="M35 10H18A10 10 0 0 0 8 20V36A10 10 0 0 0 18 46H20V56L32 46H46A10 10 0 0 0 56 36V29"/><path stroke-width="7" d="M21 27 30 36 53 11"/></svg></span>
+      <span>Dayflow To Do</span>
+    </span>
+    <span class="quiet">Product Overview Deck · v1.0 · Dec 2026</span>
+  </div>
+  <div class="grow">
+    <h1>From meeting notes to <span class="grad">finished work.</span></h1>
+    <p class="lead">One workspace that combines team meeting accountability with a personal Microsoft To Do experience, voice capture, Kanban, 2-week swimlane timeline, and a standalone Windows desktop app.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <span class="pill ok">Next.js + Supabase App Built</span>
+      <span class="pill">Standalone DayflowToDo.exe</span>
+      <span class="pill">Logo #6: Meeting Tick</span>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 2" class="s tint">
+  <div class="head">
+    <span class="pill">Corrected Status</span>
+    <h2>What changed from the earlier MVP deck</h2>
+    <p class="lead">The 24 Dec reference deck marked core features as “Not built yet.” Here is the accurate status today.</p>
+  </div>
+  <div class="grow">
+    <div class="two">
+      <div class="card">
+        <h3>Previously listed as “To be built”</h3>
+        <ul class="list">
+          <li>Carry-over into the next meeting — <span class="ok">Now built</span></li>
+          <li>Task board with drag and drop — <span class="ok">Now built</span></li>
+          <li>Summary email with confirm step — <span class="ok">Now built</span></li>
+          <li>Activity log — <span class="ok">Now built</span> (`task_events` trigger)</li>
+          <li>Automatic 24h reminders — <span class="ok">Now built</span> (Supabase `pg_cron`)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Newly added in Dayflow To Do</h3>
+        <ul class="list">
+          <li>Categories &amp; sub-categories (Work / Personal / custom)</li>
+          <li>Voice-to-Task with smart date/time cues</li>
+          <li>Kanban (5 columns) &amp; 2-Week Swimlane Timeline</li>
+          <li>Follow-on Tasks with nested previous task &amp; shared files</li>
+          <li>Dashboard, Collaborators &amp; single Project Admin</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 3" class="s">
+  <div class="head">
+    <span class="pill">Core Loop</span>
+    <h2>No action item falls through between meetings</h2>
+  </div>
+  <div class="grow">
+    <div class="cols" style="--n:4">
+      <div class="card"><h3>1. Create meeting</h3><p class="small quiet">Set title, date, and attendee list. Every task owner must have an email address.</p></div>
+      <div class="card"><h3>2. Capture notes</h3><p class="small quiet">Paste text or upload `.txt`, `.docx`, `.vtt`, or `.srt` Zoom/Teams transcripts.</p></div>
+      <div class="card"><h3>3. Review AI drafts</h3><p class="small quiet">Gemini proposes owner, date, and priority. Missing fields are flagged “needs input.”</p></div>
+      <div class="card"><h3>4. Track &amp; close</h3><p class="small quiet">Unfinished items carry into the next meeting automatically, with overdue work in red.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 4" class="s tint">
+  <div class="head">
+    <span class="pill">Microsoft To Do Style</span>
+    <h2>Personal &amp; project tasks in one clean list</h2>
+  </div>
+  <div class="grow">
+    <div class="cols" style="--n:3">
+      <div class="card">
+        <h3>Categories &amp; Sub-categories</h3>
+        <p class="small quiet">Organize Work (Projects, Follow-ups) and Personal (Home repairs, Kids), and add custom lists directly inside To-Do List or the task popup.</p>
+      </div>
+      <div class="card">
+        <h3>Detailed `+` Task Popup</h3>
+        <p class="small quiet">Add sub-steps, My Day toggle, Urgent star, category &amp; sub-category, due date, reminder time, repeat schedule, files, and notes.</p>
+      </div>
+      <div class="card">
+        <h3>Follow-on Tasks</h3>
+        <p class="small quiet">Create a follow-on task from any item—it inherits the project, shared notes, and files while nesting the previous task underneath.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 5" class="s">
+  <div class="head">
+    <span class="pill">Voice &amp; Smart Parsing</span>
+    <h2>Speak a task—it files itself in the right place</h2>
+  </div>
+  <div class="grow">
+    <div class="two">
+      <div class="card">
+        <h3>Example spoken phrase</h3>
+        <p style="font-weight:700;font-size:var(--sub)">“Make dinner at midnight on last of the year under Family”</p>
+        <p class="small quiet">Automatically parses into:</p>
+        <ul class="list">
+          <li><b>Title:</b> Make dinner</li>
+          <li><b>Category:</b> Family (auto-created if new)</li>
+          <li><b>Due Date:</b> Dec 31, 2026</li>
+          <li><b>Reminder:</b> 11:59 PM</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Supported natural-language cues</h3>
+        <ul class="list">
+          <li><b>Time cues:</b> midnight, noon, EOD, morning, afternoon, evening, tonight</li>
+          <li><b>Date cues:</b> last of the year, NYE, last day of month, end of week, next week, next month, in N days/weeks</li>
+          <li><b>Best-guess correction:</b> clamps invalid dates (e.g. Feb 30) and rolls past dates forward</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 6" class="s tint">
+  <div class="head">
+    <span class="pill">Visual Execution</span>
+    <h2>Kanban board, 2-Week Swimlane Timeline &amp; Dashboard</h2>
+  </div>
+  <div class="grow">
+    <div class="cols" style="--n:3">
+      <div class="card">
+        <h3>Kanban Board (5 columns)</h3>
+        <p class="small quiet">Drag and drop across <b>Listed</b>, <b>Started</b>, <b>In Progress</b>, <b>Done</b>, and <b>Late</b>. Filter by category with quick Follow-on actions.</p>
+      </div>
+      <div class="card">
+        <h3>2-Week Swimlane Timeline</h3>
+        <p class="small quiet">14 days across the x-axis from Today, swimlanes by category/project, and clickable counters for <b>Late</b>, <b>Next 2 Weeks</b>, and <b>After 2 Weeks</b>.</p>
+      </div>
+      <div class="card">
+        <h3>Dashboard &amp; Metrics</h3>
+        <p class="small quiet">Total Tasks (<b>double-click</b> for category breakdown), Completion Donut, Category bars, 7-day workload chart, and project health table.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 7" class="s">
+  <div class="head">
+    <span class="pill">Collaboration &amp; Governance</span>
+    <h2>Organizations, collaborators &amp; single admin</h2>
+  </div>
+  <div class="grow">
+    <div class="rows">
+      <div><h3>Multi-user organizations</h3><p class="small quiet">Supabase Row Level Security (`private.is_org_member`) keeps each organization’s data strictly isolated.</p></div>
+      <div><h3>Task &amp; project collaborators</h3><p class="small quiet">Add multiple collaborators by email with <b>Edit</b> or <b>View only</b> access; project members inherit visibility on all project tasks.</p></div>
+      <div><h3>1 Administrator per project</h3><p class="small quiet">Enforces exactly one Admin per project to control project-wide changes, with clean admin transfer.</p></div>
+      <div><h3>Activity log &amp; sorting</h3><p class="small quiet">`task_events` logs who changed what and when. `/tasks` sorts by status, priority, due date, owner, meeting, or title.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 8" class="s tint">
+  <div class="head">
+    <span class="pill">Email &amp; Automation</span>
+    <h2>Confirmed summaries, automatic reminders &amp; recaps</h2>
+  </div>
+  <div class="grow">
+    <div class="two">
+      <div class="card">
+        <h3>Automatic 9 AM Reminders</h3>
+        <ul class="list">
+          <li>Supabase `pg_cron` runs every 5 minutes</li>
+          <li>1 email per task/due date/owner from 9:00 AM the day before (org time zone)</li>
+          <li>New due date or new owner automatically triggers a new reminder</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Summaries, Recaps &amp; Meeting Notes</h3>
+        <ul class="list">
+          <li><b>Meeting summaries:</b> sent only after organizer confirms</li>
+          <li><b>7 AM Daily Summary:</b> Today → Next 3 days → Friday</li>
+          <li><b>Weekly Recap:</b> Done vs. Missed + Outlook/Gmail coupling</li>
+          <li><b>Meeting Notes:</b> voice transcribe, assign to task, email to project</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 9" class="s">
+  <div class="head">
+    <span class="pill">Architecture &amp; Delivery</span>
+    <h2>Web app + standalone Windows desktop app</h2>
+  </div>
+  <div class="grow">
+    <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center">
+      <div>
+        <p class="zero grad">$0</p>
+        <h3>Free-tier demo stack</h3>
+        <p class="small quiet">Zero cash cost to build and run the hackathon demo.</p>
+      </div>
+      <div class="rows">
+        <div><h3>Next.js 16 + React 19</h3><p class="small quiet">App Router, TypeScript, deployed on Vercel (free tier for non-commercial use)</p></div>
+        <div><h3>Supabase (Free)</h3><p class="small quiet">Postgres, Auth, RLS, Vault &amp; `pg_cron` reminder job</p></div>
+        <div><h3>Google Gemini</h3><p class="small quiet">Drafts action items from meeting notes (free tier)</p></div>
+        <div><h3>Resend</h3><p class="small quiet">Sends confirmed summaries &amp; automatic reminders</p></div>
+        <div><h3>DayflowToDo.exe</h3><p class="small quiet">189 KB standalone Windows launcher with embedded HTML preview, Settings (4 themes, save path), &amp; CSV export</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Slide 10" class="s dark">
+  <div class="brand">
+    <span class="brand-id">
+      <span class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="6" d="M35 10H18A10 10 0 0 0 8 20V36A10 10 0 0 0 18 46H20V56L32 46H46A10 10 0 0 0 56 36V29"/><path stroke-width="7" d="M21 27 30 36 53 11"/></svg></span>
+      <span>Dayflow To Do</span>
+    </span>
+    <span class="quiet">Next Steps</span>
+  </div>
+  <div class="grow">
+    <h1>Ready to <span class="grad">demo &amp; scale.</span></h1>
+    <div class="cols" style="--n:3">
+      <div class="card"><h3>1. Apply migration</h3><p class="small quiet">Run `20261226000000_todo_features.sql` in Supabase and add Resend/Gemini keys.</p></div>
+      <div class="card"><h3>2. Live OAuth sync</h3><p class="small quiet">Wire Microsoft 365 (Outlook) and Google (Gmail) callback handlers for live inbox sync.</p></div>
+      <div class="card"><h3>3. Mobile PWA</h3><p class="small quiet">Add `manifest.json` and iOS meta tags so users can install Dayflow directly on iPhone.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<nav aria-label="Slides"><p id="count" aria-live="polite"></p><button id="full">Full screen</button><button id="prev">Previous</button><button id="next">Next</button></nav>
+<script>
+{
+const deck=document.getElementById('deck'),S=[...deck.children],nav=document.querySelector('nav'),count=document.getElementById('count'),prev=document.getElementById('prev'),next=document.getElementById('next'),full=document.getElementById('full');
+let cur=0;
+const show=i=>{cur=i;count.textContent=`${i+1} of ${S.length}`;prev.disabled=i===0;next.disabled=i===S.length-1;nav.className=S[i].classList.contains('dark')?'on-dark':S[i].classList.contains('tint')?'on-tint':''};
+const go=(i,jump)=>{i=Math.max(0,Math.min(S.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:jump?'instant':'auto'});show(i);try{history.replaceState(null,'','#slide-'+(i+1))}catch{}};
+const fromHash=()=>{const m=/^#slide-(\d+)$/.exec(location.hash);go(m?m[1]-1:0,true)};
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){show(i);try{history.replaceState(null,'','#slide-'+(i+1))}catch{}}},120)});
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+full.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch(()=>{full.hidden=true})};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(k===' '&&e.target.closest('button'))return;
+const to={ArrowRight:cur+1,PageDown:cur+1,' ':cur+1,ArrowLeft:cur-1,PageUp:cur-1,Home:0,End:S.length-1}[k];if(to!==undefined){e.preventDefault();go(to)}else if(k==='f')full.click()});
+addEventListener('hashchange',fromHash);addEventListener('resize',()=>go(cur,true));fromHash();
+}
+</script>
+</body>
+</html>
