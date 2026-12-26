@@ -1,0 +1,3283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dayflow — Modern Smart To Do</title>
+  <style>
+    :root {
+      color-scheme: light;
+      /* Gemini (indigo/violet/sky) + Claude (warm terracotta/ivory/obsidian) blend */
+      --gem-blue: #4f46e5;
+      --gem-indigo: #6366f1;
+      --gem-violet: #8b5cf6;
+      --gem-sky: #38bdf8;
+      --claude-terra: #d97757;
+      --claude-coral: #e8845a;
+      --claude-amber: #f4a261;
+
+      --brand-grad: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 50%, #d97757 100%);
+      --brand-grad-soft: linear-gradient(135deg, rgba(79,70,229,0.10) 0%, rgba(139,92,246,0.09) 50%, rgba(217,119,87,0.12) 100%);
+
+      --paper: #faf8f5;
+      --paper-2: #f3efe9;
+      --paper-3: #e9e3da;
+      --cotton: #ffffff;
+      --obsidian: #151423;
+      --ink: #1a1826;
+      --ink-2: #353147;
+      --muted: #666075;
+      --rule: #e4ded5;
+      --rule-2: #d2cabf;
+
+      --error: #dc2626;
+      --late-soft: #fef2f2;
+      --success: #0f766e;
+      --success-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+
+      --radius-card: 14px;
+      --radius-input: 9px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 8px rgba(21,20,35,0.05);
+      --shadow-md: 0 12px 32px -12px rgba(45,35,80,0.16);
+      --shadow-glow: 0 10px 30px -10px rgba(99,102,241,0.35), 0 6px 20px -10px rgba(217,119,87,0.30);
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(920px 420px at 8% -4%, rgba(99,102,241,0.10), transparent 60%),
+        radial-gradient(760px 380px at 94% 2%, rgba(217,119,87,0.12), transparent 60%),
+        var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    /* Top bar */
+    .top {
+      background: rgba(21, 20, 35, 0.93);
+      backdrop-filter: blur(12px);
+      color: #f6f3ee;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .top .wrap { display: flex; align-items: center; gap: 14px; min-height: 60px; flex-wrap: wrap; padding-block: 8px; }
+    .wrap { max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.025em; white-space: nowrap; cursor: pointer; background: none; border: 0; color: inherit; padding: 0; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--brand-grad); color: #fff;
+      display: grid; place-items: center;
+      box-shadow: 0 4px 14px rgba(139,92,246,0.45);
+      flex: none;
+    }
+    .logo svg { width: 17px; height: 17px; }
+    .brand-sub { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #c7c3dc; }
+    .nav { display: flex; gap: 4px; margin-right: auto; flex-wrap: wrap; }
+    .nav button {
+      background: transparent; border: 0; color: #c7c3dc;
+      padding: 8px 12px; border-radius: var(--radius-input);
+      cursor: pointer; font-weight: 500; transition: all 140ms ease;
+    }
+    .nav button:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav button[aria-current="page"] {
+      background: linear-gradient(135deg, rgba(99,102,241,0.34), rgba(217,119,87,0.30));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16);
+    }
+    .badge-demo {
+      font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(217,119,87,0.22));
+      color: #f8dfd3; border: 1px solid rgba(255,255,255,0.18);
+    }
+    .btn-top {
+      background: transparent; color: #d8d4e6; border: 1px solid rgba(255,255,255,0.22);
+      border-radius: var(--radius-input); padding: 6px 11px; cursor: pointer; font-size: 12px;
+    }
+    .btn-top:hover { color: #fff; border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.08); }
+
+    /* Buttons & inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 38px; padding: 0 16px;
+      border: 1px solid var(--rule-2); border-radius: var(--radius-input);
+      background: var(--cotton); color: var(--ink);
+      font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: all 150ms ease;
+    }
+    .btn:hover { background: var(--paper-2); border-color: var(--muted); transform: translateY(-1px); }
+    .btn.primary {
+      background: var(--brand-grad); border-color: transparent; color: #fff;
+      box-shadow: var(--shadow-glow);
+    }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .btn.quiet { border-color: transparent; background: transparent; }
+    .btn.quiet:hover { background: var(--paper-3); transform: none; }
+    .btn.small { min-height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn.white { background: #fff; color: var(--obsidian); border-color: #fff; font-weight: 700; }
+    .btn.outline-white { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
+    .btn.outline-white:hover { background: rgba(255,255,255,0.24); }
+    .plus-btn {
+      width: 38px; height: 38px; border-radius: var(--radius-input);
+      border: 1px solid rgba(99,102,241,0.35);
+      background: var(--brand-grad-soft);
+      color: var(--gem-blue); font-size: 22px; font-weight: 500; line-height: 1;
+      display: grid; place-items: center; cursor: pointer; flex: none;
+      transition: all 140ms ease;
+    }
+    .plus-btn:hover { background: var(--brand-grad); color: #fff; border-color: transparent; transform: translateY(-1px); }
+    .plus-btn.small { width: 32px; height: 32px; font-size: 18px; }
+
+    .input {
+      width: 100%; min-height: 38px; padding: 0 12px;
+      border: 1px solid var(--rule-2); border-radius: var(--radius-input);
+      background: var(--cotton); color: var(--ink);
+    }
+    .input:focus { outline: none; border-color: var(--gem-indigo); box-shadow: 0 0 0 3px rgba(99,102,241,0.18); }
+    .field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); }
+    .late { color: var(--error); font-weight: 650; }
+    .ok-text { color: var(--success); font-weight: 650; }
+
+    main { padding-block: 28px 72px; }
+
+    /* ================= HOME PAGE ================= */
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 32px; align-items: center; padding: 18px 0 36px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: var(--radius-pill);
+      background: var(--brand-grad-soft); border: 1px solid rgba(99,102,241,0.22);
+      color: var(--ink-2); font-size: 12px; font-weight: 650; margin-bottom: 16px;
+    }
+    .eyebrow-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--brand-grad); }
+    .hero h1 { font-size: clamp(34px, 4.4vw, 52px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 800; margin-bottom: 14px; }
+    .grad-text { background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-lead { font-size: 17px; color: var(--muted); max-width: 52ch; margin-bottom: 22px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 550; color: var(--ink-2);
+      background: var(--cotton); border: 1px solid var(--rule);
+      padding: 5px 11px; border-radius: var(--radius-pill); box-shadow: var(--shadow-sm);
+    }
+
+    .sandbox-card {
+      background: var(--cotton); border-radius: 18px; padding: 20px;
+      box-shadow: var(--shadow-md); border: 1px solid rgba(99,102,241,0.18);
+      position: relative; overflow: hidden;
+    }
+    .sandbox-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--brand-grad); }
+    .sandbox-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .sandbox-head h2 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.22); }
+    .sandbox-form { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .sandbox-form input[type="text"] { flex: 1 1 160px; }
+    .sandbox-controls { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+    .sandbox-controls select { width: auto; min-height: 32px; font-size: 12px; }
+    .mini-list { display: grid; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .mini-row {
+      display: grid; grid-template-columns: 20px minmax(0, 1fr) auto;
+      gap: 10px; align-items: center; padding: 9px 11px; border-radius: 10px;
+      background: var(--paper); border: 1px solid var(--rule);
+    }
+    .mini-row.is-urgent { border-left: 3px solid var(--claude-terra); background: #fff9f6; }
+    .mini-row input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--gem-indigo); cursor: pointer; }
+    .mini-title { font-weight: 600; font-size: 13.5px; cursor: pointer; }
+    .mini-title:hover { color: var(--gem-blue); text-decoration: underline; }
+    .mini-sub { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+
+    /* Showcase rows */
+    .showcase-list { display: grid; gap: 22px; margin: 28px 0 38px; }
+    .showcase-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px; align-items: center; background: var(--cotton);
+      border: 1px solid var(--rule); border-radius: 18px; padding: 28px; box-shadow: var(--shadow-sm);
+    }
+    .showcase-row.reverse .showcase-visual { order: -1; }
+    .showcase-copy { display: grid; gap: 10px; align-content: center; }
+    .showcase-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gem-blue); }
+    .showcase-copy h2 { font-size: 26px; letter-spacing: -0.025em; line-height: 1.18; }
+    .showcase-copy p { font-size: 15px; color: var(--muted); max-width: 48ch; line-height: 1.6; }
+    .showcase-copy .btn { justify-self: start; margin-top: 6px; }
+    .showcase-visual {
+      background: var(--brand-grad-soft); border: 1px solid rgba(99,102,241,0.18);
+      border-radius: 14px; padding: 18px; display: grid; gap: 9px;
+    }
+    .mock-card {
+      background: var(--cotton); border: 1px solid var(--rule); border-radius: 10px;
+      padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; box-shadow: var(--shadow-sm); font-size: 13px; font-weight: 600;
+    }
+    .mock-card.urgent { border-left: 3px solid var(--claude-terra); background: #fff9f6; }
+
+    .see-more { margin: 40px 0; }
+    .see-more h2 { font-size: 24px; letter-spacing: -0.025em; text-align: center; margin-bottom: 18px; }
+    .see-more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .see-card {
+      background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card);
+      padding: 24px; display: grid; gap: 10px; align-content: start; box-shadow: var(--shadow-sm);
+    }
+    .see-icon {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+      background: var(--brand-grad-soft); border: 1px solid rgba(99,102,241,0.20);
+    }
+    .see-card h3 { font-size: 18px; }
+    .see-card p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .see-card .btn { justify-self: start; margin-top: 4px; }
+
+    .faq-section { margin: 44px auto 36px; max-width: 860px; }
+    .faq-section h2 { font-size: 24px; letter-spacing: -0.025em; text-align: center; margin-bottom: 18px; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item { background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 2px 18px; box-shadow: var(--shadow-sm); }
+    .faq-item summary { list-style: none; cursor: pointer; padding: 15px 0; font-weight: 650; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; font-size: 18px; color: var(--gem-blue); font-weight: 500; }
+    .faq-item[open] summary::after { content: "−"; color: var(--claude-terra); }
+    .faq-item p { padding: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .cta-banner {
+      background: var(--brand-grad); color: #fff; border-radius: 20px; padding: 40px 28px;
+      text-align: center; display: grid; gap: 14px; justify-items: center; box-shadow: var(--shadow-glow); margin-top: 24px;
+    }
+    .cta-banner h2 { font-size: 28px; letter-spacing: -0.025em; }
+    .cta-banner p { max-width: 54ch; color: rgba(255,255,255,0.92); font-size: 15px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
+
+    /* ================= MY WORK & APP ================= */
+    .todo-shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .sidebar { display: grid; gap: 20px; padding-right: 16px; border-right: 1px solid var(--rule); }
+    .side-nav { display: grid; gap: 3px; }
+    .side-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; min-height: 36px; padding: 0 11px;
+      border: 0; border-radius: var(--radius-input); background: transparent; cursor: pointer; text-align: left;
+    }
+    .side-item:hover { background: var(--paper-3); }
+    .side-item[aria-current="page"] { background: var(--brand-grad); color: #fff; font-weight: 600; box-shadow: 0 4px 12px -4px rgba(79,70,229,0.45); }
+    .side-item .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .side-item[aria-current="page"] .count { color: rgba(255,255,255,0.92); }
+    .side-item .count.is-urgent { color: var(--claude-terra); font-weight: 700; }
+    .side-item[aria-current="page"] .count.is-urgent { color: #fff; }
+    .side-item.highlight { margin-top: 8px; border: 1px solid rgba(99,102,241,0.28); background: var(--brand-grad-soft); font-weight: 600; }
+
+    .cat-heading { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-inline: 10px; margin-bottom: 6px; font-weight: 700; }
+    .cat-tree, .cat-sub { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .cat-sub { padding-left: 18px; }
+    .cat-row { display: flex; align-items: center; gap: 2px; }
+    .cat-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cat-dot { width: 9px; height: 9px; border-radius: 999px; flex: none; display: inline-block; }
+    .cat-del { border: 0; background: transparent; color: var(--muted); width: 24px; height: 24px; border-radius: 5px; cursor: pointer; opacity: 0.5; flex: none; }
+    .cat-del:hover { opacity: 1; background: var(--paper-3); color: var(--error); }
+    .cat-form { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--rule-2); border-radius: var(--radius-card); background: var(--cotton); margin-top: 8px; }
+
+    .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .head h1 { font-size: 28px; letter-spacing: -0.025em; line-height: 1.15; }
+    .head p { color: var(--muted); margin-top: 4px; font-size: 15px; }
+
+    .quick-add {
+      background: var(--cotton); border: 1px solid rgba(99,102,241,0.22);
+      border-radius: var(--radius-card); padding: 14px;
+      display: grid; gap: 10px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+    }
+    .quick-add-main { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .quick-add-main input[type="text"] { flex: 1 1 220px; }
+    .urgent-check { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; padding: 0 8px; cursor: pointer; white-space: nowrap; }
+    .urgent-check input { width: 16px; height: 16px; accent-color: var(--claude-terra); cursor: pointer; }
+    .quick-add-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+
+    .group { margin-bottom: 24px; }
+    .group-title { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--rule-2); margin-bottom: 10px; }
+    .group-title.is-late { color: var(--error); }
+    .todo-card {
+      display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+      padding: 13px 15px; background: var(--cotton); border: 1px solid var(--rule);
+      border-radius: var(--radius-card); margin-bottom: 8px; box-shadow: var(--shadow-sm);
+    }
+    .todo-card.is-urgent { border-left: 4px solid var(--claude-terra); background: #fff9f6; }
+    .todo-card.is-done { opacity: 0.65; background: transparent; box-shadow: none; }
+    .todo-card.is-done .task-title { text-decoration: line-through; color: var(--muted); }
+    .todo-card input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--gem-indigo); cursor: pointer; }
+    .task-body { display: grid; gap: 4px; min-width: 0; }
+    .task-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .task-title { font-weight: 650; font-size: 15px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+    .task-title:hover { color: var(--gem-blue); text-decoration: underline; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
+    .task-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .cat-select { width: auto; max-width: 170px; min-height: 30px; font-size: 12px; }
+
+    .urgent-badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #dc2626, #d97757);
+      color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .cat-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: var(--radius-pill);
+      background: var(--paper-2); border: 1px solid var(--rule); color: var(--ink-2); font-size: 11px; font-weight: 550;
+    }
+    .meta-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: var(--radius-pill);
+      background: var(--brand-grad-soft); color: var(--ink-2); font-size: 11px; font-weight: 550;
+    }
+    .urgent-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 9px;
+      border: 1px solid var(--rule-2); border-radius: var(--radius-input); background: transparent;
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .urgent-btn:hover { background: var(--paper-3); color: var(--ink); }
+    .urgent-btn.is-urgent { border-color: var(--claude-terra); background: #fff1eb; color: #b93815; }
+
+    /* ================= DASHBOARD ================= */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card);
+      padding: 18px; display: grid; gap: 4px; box-shadow: var(--shadow-sm);
+      cursor: pointer; user-select: none; position: relative; transition: all 150ms ease;
+    }
+    .kpi-card:hover { transform: translateY(-2px); border-color: rgba(99,102,241,0.45); box-shadow: var(--shadow-md); }
+    .kpi-card.active { border: 2px solid var(--gem-indigo); background: linear-gradient(180deg, #fff, #f7f5ff); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-val { font-size: 34px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .kpi-hint { font-size: 11px; color: var(--gem-blue); font-weight: 600; margin-top: 2px; }
+
+    .breakdown-box {
+      background: var(--cotton); border: 1px solid rgba(99,102,241,0.28); border-radius: 16px;
+      padding: 20px; margin-bottom: 22px; box-shadow: var(--shadow-md);
+      position: relative; overflow: hidden;
+    }
+    .breakdown-box::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--brand-grad); }
+    .breakdown-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .bd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .bd-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; display: grid; gap: 8px; }
+    .bd-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .bd-subs { display: grid; gap: 4px; border-top: 1px solid var(--rule); padding-top: 8px; font-size: 12px; }
+    .bd-sub-row { display: flex; justify-content: space-between; align-items: center; color: var(--ink-2); }
+
+    .dash-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 22px; }
+    .chart-card { background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-sm); display: grid; gap: 14px; align-content: start; }
+    .chart-card h2 { font-size: 16px; font-weight: 700; }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .legend { display: grid; gap: 6px; font-size: 12.5px; }
+    .legend-row { display: flex; align-items: center; gap: 8px; }
+    .leg-swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+    .bar-list { display: grid; gap: 10px; }
+    .bar-row { display: grid; gap: 4px; cursor: pointer; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+    .bar-track { height: 10px; border-radius: 999px; background: var(--paper-2); overflow: hidden; display: flex; }
+    .bar-fill-done { background: var(--success); height: 100%; }
+    .bar-fill-open { background: var(--gem-indigo); height: 100%; }
+    .bar-fill-late { background: var(--claude-terra); height: 100%; }
+
+    .col-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 140px; padding-top: 14px; }
+    .col-bin { display: grid; justify-items: center; gap: 6px; height: 100%; align-content: end; }
+    .col-bar { width: 100%; max-width: 28px; border-radius: 6px 6px 2px 2px; background: var(--brand-grad); min-height: 4px; transition: height 200ms ease; }
+    .col-bar.late { background: linear-gradient(180deg, #dc2626, #d97757); }
+    .col-val { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+    .col-lbl { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+
+    .dash-table-wrap { background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-sm); overflow-x: auto; }
+    .dash-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .dash-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+    .dash-table td { padding: 10px; border-bottom: 1px solid var(--rule); font-size: 13px; vertical-align: middle; }
+    .status-pill { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .status-pill.ok { background: var(--success-soft); color: var(--success); }
+    .status-pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .status-pill.risk { background: var(--late-soft); color: var(--error); }
+
+    /* Digest & Recap & Connections */
+    .digest-section { margin-bottom: 28px; }
+    .digest-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 12px; }
+    .digest-step { width: 30px; height: 30px; border-radius: 999px; background: var(--brand-grad); color: #fff; display: grid; place-items: center; font-weight: 800; flex: none; }
+    .empty { padding: 18px; border: 1px dashed var(--rule-2); border-radius: var(--radius-card); color: var(--muted); text-align: center; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 16px; display: grid; gap: 4px; box-shadow: var(--shadow-sm); }
+    .stat-card strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    .panel { background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card); padding: 20px; display: grid; gap: 14px; box-shadow: var(--shadow-sm); }
+    .recap-list { list-style: none; margin: 0; padding: 0; }
+    .recap-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--rule); }
+    .recap-list li:first-child { border-top: 0; }
+    .conn-card { padding: 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--brand-grad-soft); border: 1px solid rgba(99,102,241,0.16); color: var(--ink-2); font-weight: 600; }
+    .check-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--gem-indigo); }
+    .provider-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { min-height: 36px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: var(--radius-input); background: transparent; cursor: pointer; font-weight: 600; }
+    .chip[aria-pressed="true"] { background: var(--brand-grad); border-color: transparent; color: #fff; }
+
+    /* ================= MICROSOFT TO DO STYLE TASK DETAIL POPUP ================= */
+    dialog.task-dialog {
+      border: 1px solid var(--rule-2); border-radius: 16px; padding: 0;
+      max-width: 420px; width: calc(100% - 28px);
+      background: #f5f3ef;
+      box-shadow: 0 28px 70px rgba(21,20,35,0.30);
+    }
+    dialog::backdrop { background: rgba(21,20,35,0.50); backdrop-filter: blur(4px); }
+    .td-topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 4px; }
+    .td-topbar .td-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .td-close { border: 0; background: transparent; font-size: 20px; color: var(--muted); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+    .td-close:hover { background: var(--paper-3); color: var(--ink); }
+    .td-body { padding: 6px 14px 12px; display: grid; gap: 10px; max-height: 76vh; overflow-y: auto; }
+    .td-card { background: var(--cotton); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .td-title-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 28px; gap: 10px; align-items: center; }
+    .td-circle { width: 20px; height: 20px; accent-color: var(--gem-indigo); cursor: pointer; margin: 0; }
+    .td-title-input {
+      border: 0; background: transparent; font-size: 16px; font-weight: 700; color: var(--ink);
+      width: 100%; padding: 4px 0; outline: none;
+    }
+    .td-title-input::placeholder { color: #9c96aa; font-weight: 500; }
+    .td-star { border: 0; background: transparent; font-size: 20px; cursor: pointer; color: #9c96aa; padding: 0; line-height: 1; }
+    .td-star.active { color: var(--claude-terra); }
+    .td-steps { margin-top: 8px; display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--rule); }
+    .td-step-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .td-step-item input[type="checkbox"] { accent-color: var(--gem-indigo); width: 15px; height: 15px; margin: 0; }
+    .td-step-item.done span { text-decoration: line-through; color: var(--muted); }
+    .td-step-add { display: flex; align-items: center; gap: 6px; }
+    .td-step-add input { flex: 1; border: 0; background: transparent; font-size: 13px; outline: none; padding: 4px 0; }
+    .td-myday {
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--muted);
+    }
+    .td-myday.active { color: var(--gem-blue); }
+    .td-list-row {
+      display: grid; grid-template-columns: 22px 92px minmax(0, 1fr); gap: 8px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 13px;
+    }
+    .td-list-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .td-list-row:first-child { padding-top: 2px; }
+    .td-list-row .td-ico { font-size: 15px; text-align: center; }
+    .td-list-row .td-k { color: var(--muted); font-weight: 500; }
+    .td-inline-input { border: 0; background: transparent; font-size: 13px; width: 100%; outline: none; text-align: right; color: var(--ink); font-weight: 550; }
+    .td-note { width: 100%; min-height: 76px; border: 0; background: transparent; resize: vertical; font-size: 13px; outline: none; }
+    .td-file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .td-file-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px; }
+    .td-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-top: 1px solid var(--rule); background: var(--cotton);
+      border-radius: 0 0 16px 16px;
+    }
+    .td-created { font-size: 12px; color: var(--muted); }
+    .td-trash { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 8px; border-radius: 6px; }
+    .td-trash:hover { background: var(--late-soft); color: var(--error); }
+
+    /* Email preview modal */
+    dialog.email-dialog { border: 1px solid var(--rule-2); border-radius: 14px; padding: 0; max-width: 640px; width: calc(100% - 32px); box-shadow: 0 24px 60px rgba(21,20,35,0.28); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+    .modal-body { padding: 20px; background: #fff; }
+    .modal-body h3 { font-size: 14px; margin: 14px 0 6px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+    .modal-body ul { margin: 4px 0 10px; padding-left: 18px; }
+    .modal-body li { margin: 5px 0; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--obsidian); color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; box-shadow: var(--shadow-glow); z-index: 90;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* ================= KANBAN BOARD ================= */
+    .kb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .kb-board { display: grid; grid-template-columns: repeat(5, minmax(215px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+    .kb-col {
+      background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius-card);
+      padding: 12px; display: grid; gap: 10px; min-height: 260px; align-content: start;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .kb-col.drag-over { border-color: var(--gem-indigo); background: rgba(99,102,241,0.08); }
+    .kb-col.is-late-col { background: #fff6f5; border-color: #f4d3cf; }
+    .kb-col-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 13px; font-weight: 700; }
+    .kb-col.is-late-col .kb-col-head { border-bottom-color: var(--error); color: var(--error); }
+    .kb-col.is-done-col .kb-col-head { border-bottom-color: var(--success); color: var(--success); }
+    .kb-col.is-progress-col .kb-col-head { border-bottom-color: var(--gem-indigo); color: var(--gem-blue); }
+    .kb-col.is-started-col .kb-col-head { border-bottom-color: var(--claude-terra); color: #b45309; }
+    .kb-card {
+      background: var(--cotton); border: 1px solid var(--rule); border-radius: 10px;
+      padding: 11px; display: grid; gap: 7px; cursor: grab; box-shadow: var(--shadow-sm);
+    }
+    .kb-card:active { cursor: grabbing; }
+    .kb-card.is-urgent { border-left: 3px solid var(--claude-terra); }
+    .kb-card-title { font-weight: 650; font-size: 13.5px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+    .kb-card-title:hover { color: var(--gem-blue); text-decoration: underline; }
+    .kb-card-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--rule); }
+    .kb-select { min-height: 26px; font-size: 11px; padding: 0 6px; width: auto; max-width: 110px; }
+
+    /* ================= 2-WEEK TIMELINE ================= */
+    .tl-kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .tl-kpi {
+      background: var(--cotton); border: 1px solid var(--rule); border-radius: var(--radius-card);
+      padding: 16px 18px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; transition: all 140ms ease; box-shadow: var(--shadow-sm); text-align: left;
+    }
+    .tl-kpi:hover { transform: translateY(-2px); border-color: rgba(99,102,241,0.45); }
+    .tl-kpi.active { border: 2px solid var(--gem-indigo); background: #f7f5ff; }
+    .tl-kpi.late-kpi strong { color: var(--error); }
+    .tl-kpi.late-kpi.active { border-color: var(--error); background: #fff6f5; }
+    .tl-kpi strong { font-size: 28px; font-variant-numeric: tabular-nums; line-height: 1; }
+    .tl-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .tl-day {
+      background: var(--cotton); border: 1px solid var(--rule); border-radius: 10px;
+      padding: 10px; display: grid; gap: 6px; cursor: pointer; text-align: left;
+      transition: all 130ms ease; min-height: 92px; align-content: start;
+    }
+    .tl-day:hover { border-color: rgba(99,102,241,0.45); transform: translateY(-1px); }
+    .tl-day.is-today { border: 2px solid var(--gem-indigo); background: #f7f5ff; }
+    .tl-day.active { box-shadow: 0 0 0 2px var(--claude-terra); }
+    .tl-day-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; }
+    .tl-day-date { color: var(--muted); font-weight: 600; font-size: 11px; }
+    .tl-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .tl-pill { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--brand-grad-soft); color: var(--ink-2); }
+    .tl-pill.urgent { background: #fff1eb; color: #b93815; }
+    .tl-expand {
+      background: var(--cotton); border: 1px solid rgba(99,102,241,0.28); border-radius: 16px;
+      padding: 18px 20px; box-shadow: var(--shadow-md);
+    }
+    .tl-matrix-wrap {
+      overflow-x: auto; background: var(--cotton); border: 1px solid var(--rule);
+      border-radius: 14px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+    }
+    .tl-matrix {
+      width: 100%; border-collapse: collapse; min-width: 1120px; table-layout: fixed;
+    }
+    .tl-matrix th, .tl-matrix td {
+      border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule);
+      vertical-align: top; padding: 6px;
+    }
+    .tl-matrix th:last-child, .tl-matrix td:last-child { border-right: 0; }
+    .tl-matrix tr:last-child td { border-bottom: 0; }
+    .tl-matrix thead th {
+      background: var(--paper-2); font-size: 11px; text-align: center;
+      padding: 8px 4px; position: sticky; top: 0; z-index: 2;
+    }
+    .tl-matrix thead th.is-today {
+      background: rgba(99,102,241,0.14); color: var(--gem-blue);
+      box-shadow: inset 0 -2px 0 var(--gem-indigo);
+    }
+    .tl-matrix thead th.is-today .tl-day-btn { color: var(--gem-blue); }
+    .tl-matrix thead th.tl-lane-head {
+      width: 185px; text-align: left; padding-left: 12px;
+      position: sticky; left: 0; z-index: 3; background: var(--paper-2);
+    }
+    .tl-day-btn {
+      background: none; border: 0; padding: 0; cursor: pointer;
+      display: grid; gap: 1px; width: 100%; justify-items: center; font: inherit;
+    }
+    .tl-day-btn:hover { color: var(--gem-blue); }
+    .tl-lane-cell {
+      width: 185px; position: sticky; left: 0; background: var(--cotton);
+      z-index: 1; padding: 10px 12px !important; vertical-align: middle !important;
+    }
+    .tl-lane-parent { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .tl-lane-name { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: 12.5px; margin-top: 2px; }
+    .tl-cell { min-height: 58px; }
+    .tl-cell.is-today { background: rgba(99,102,241,0.04); }
+    .tl-task-chip {
+      display: block; width: 100%; text-align: left; border: 1px solid var(--rule);
+      border-left: 3px solid var(--gem-indigo); border-radius: 6px;
+      background: var(--paper); padding: 4px 6px; margin-bottom: 4px;
+      font-size: 11px; font-weight: 600; line-height: 1.25; cursor: pointer;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tl-task-chip:last-child { margin-bottom: 0; }
+    .tl-task-chip:hover { background: var(--cotton); border-color: rgba(99,102,241,0.45); }
+    .tl-task-chip.is-urgent { border-left-color: var(--claude-terra); background: #fff6f2; color: #9a3412; }
+
+    /* ================= MEETING NOTES ================= */
+    .notes-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 20px; align-items: start; }
+    .notes-textarea {
+      width: 100%; min-height: 200px; padding: 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--rule-2); background: var(--paper); resize: vertical; line-height: 1.55;
+    }
+    .notes-textarea:focus { outline: none; border-color: var(--gem-indigo); box-shadow: 0 0 0 3px rgba(99,102,241,0.18); }
+    .rec-btn.recording { background: var(--error); border-color: var(--error); color: #fff; animation: pulseRec 1.2s infinite; }
+    @keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+    .note-log-item { padding: 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); display: grid; gap: 6px; }
+    .follow-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px;
+      border: 1px solid rgba(99,102,241,0.28); border-radius: var(--radius-input);
+      background: var(--brand-grad-soft); color: var(--gem-blue); font-size: 11.5px; font-weight: 650; cursor: pointer;
+    }
+    .follow-btn:hover { background: var(--brand-grad); color: #fff; border-color: transparent; }
+    .task-stack { display: grid; gap: 0; margin-bottom: 8px; }
+    .task-stack .todo-card { margin-bottom: 0; }
+    .nested-prev {
+      margin: 0 0 0 28px;
+      padding: 8px 12px;
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-top: 0;
+      border-left: 3px solid var(--gem-indigo);
+      border-radius: 0 0 10px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .nested-prev-btn {
+      background: none; border: 0; padding: 0; font: inherit; font-weight: 650;
+      color: var(--ink-2); cursor: pointer; text-align: left;
+    }
+    .nested-prev-btn:hover { color: var(--gem-blue); text-decoration: underline; }
+    .collab-list { display: grid; gap: 6px; margin-top: 8px; }
+    .collab-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 9px; border-radius: 8px; background: var(--paper); border: 1px solid var(--rule);
+      font-size: 12px; flex-wrap: wrap;
+    }
+    .admin-badge {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+      background: var(--brand-grad); color: #fff; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .access-select { min-height: 24px; font-size: 11px; padding: 0 5px; width: auto; }
+
+    /* Look / Theme styles */
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #12121b;
+      --paper-2: #191926;
+      --paper-3: #232336;
+      --cotton: #1c1c2b;
+      --ink: #f3f1f8;
+      --ink-2: #d8d4e6;
+      --muted: #9a95ad;
+      --rule: #2a293f;
+      --rule-2: #3a3856;
+      background:
+        radial-gradient(900px 420px at 8% -4%, rgba(99,102,241,0.18), transparent 60%),
+        radial-gradient(760px 380px at 94% 2%, rgba(217,119,87,0.14), transparent 60%),
+        var(--paper);
+    }
+    body[data-theme="dark"] .todo-card.is-urgent,
+    body[data-theme="dark"] .kb-col.is-late-col,
+    body[data-theme="dark"] .mock-card.urgent { background: #261b20; }
+    body[data-theme="dark"] .task-dialog { background: #161622; }
+    body[data-theme="dark"] .modal-body { background: #1c1c2b; color: var(--ink); }
+    body[data-theme="ocean"] {
+      --brand-grad: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #0f766e 100%);
+      --brand-grad-soft: linear-gradient(135deg, rgba(2,132,199,0.10), rgba(15,118,110,0.10));
+      --gem-blue: #0369a1;
+      --gem-indigo: #0284c7;
+      --claude-terra: #0f766e;
+      --paper: #f4f8fb;
+      --paper-2: #e9f1f7;
+      --paper-3: #dbe7f0;
+    }
+    body[data-theme="warm"] {
+      --brand-grad: linear-gradient(135deg, #d97757 0%, #c2410c 55%, #92400e 100%);
+      --brand-grad-soft: linear-gradient(135deg, rgba(217,119,87,0.14), rgba(244,162,97,0.12));
+      --gem-blue: #c2410c;
+      --gem-indigo: #d97757;
+      --paper: #fcf8f2;
+      --paper-2: #f5ede2;
+      --paper-3: #ebe0d0;
+    }
+    .settings-trigger {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; min-height: 36px; margin-bottom: 12px;
+      border: 1px solid var(--rule-2); border-radius: var(--radius-input);
+      background: var(--cotton); color: var(--ink); font-weight: 650; font-size: 13px;
+      cursor: pointer; transition: all 140ms ease;
+    }
+    .settings-trigger:hover { background: var(--paper-3); border-color: var(--gem-indigo); }
+
+    @media (max-width: 980px) {
+      .hero, .showcase-row, .see-more-grid, .dash-charts, .notes-grid { grid-template-columns: 1fr; }
+      .tl-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .tl-kpi-row { grid-template-columns: 1fr; }
+      .showcase-row.reverse .showcase-visual { order: 0; }
+      .kpi-grid, .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .todo-shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--rule); padding-right: 0; padding-bottom: 18px; }
+      .quick-add-meta, .two-col { grid-template-columns: 1fr; }
+      .todo-card { grid-template-columns: 24px minmax(0, 1fr); }
+      .task-right { grid-column: 2; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <button class="brand" data-tab="home" aria-label="Dayflow home">
+        <span class="logo">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path stroke-width="6" d="M35 10H18A10 10 0 0 0 8 20V36A10 10 0 0 0 18 46H20V56L32 46H46A10 10 0 0 0 56 36V29"/>
+            <path stroke-width="7" d="M21 27 30 36 53 11"/>
+          </svg>
+        </span>
+        <span>Dayflow</span>
+        <span class="brand-sub">To Do</span>
+      </button>
+      <nav class="nav" aria-label="Main navigation">
+        <button data-tab="home" aria-current="page">Home</button>
+        <button data-tab="mywork">To-Do List</button>
+        <button data-tab="board">Kanban</button>
+        <button data-tab="timeline">Timeline</button>
+        <button data-tab="notes">Meeting Notes</button>
+        <button data-tab="dashboard">Dashboard</button>
+        <button data-tab="recap">Weekly Recap</button>
+        <button data-tab="connections">Email Integration</button>
+      </nav>
+      <span class="badge-demo">Interactive Preview</span>
+      <button class="btn-top" id="resetBtn" title="Reset sample tasks & categories">Reset demo</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="app"></main>
+
+  <!-- Microsoft To Do style Add/Edit Task Detail Popup -->
+  <dialog id="taskModal" class="task-dialog" aria-label="Task details">
+    <div class="td-topbar">
+      <span class="td-label" id="tdModeLabel">New Task</span>
+      <button type="button" class="td-close" id="tdClose" aria-label="Close">×</button>
+    </div>
+    <div class="td-body" id="tdBody"></div>
+    <div class="td-footer">
+      <span class="td-created" id="tdCreated">Ready to save</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="follow-btn" id="tdFollowOn" style="display:none" title="Create a follow-on task carrying shared notes and files">↳ Follow-on</button>
+        <button type="button" class="td-trash" id="tdDelete" title="Delete task" style="display:none">🗑</button>
+        <button type="button" class="btn primary small" id="tdSave">Add task</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="emailModal" class="email-dialog">
+    <div class="modal-head">
+      <strong id="modalTitle">Email Preview</strong>
+      <button class="btn small quiet" id="closeModal">Close</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </dialog>
+
+  <!-- Settings & CSV Export Modal -->
+  <dialog id="settingsModal" class="task-dialog" aria-label="Settings">
+    <div class="td-topbar">
+      <span class="td-label">Settings</span>
+      <button type="button" class="td-close" id="stClose" aria-label="Close">×</button>
+    </div>
+    <div class="td-body" id="stBody"></div>
+    <div class="td-footer">
+      <span class="td-created">Saved locally</span>
+      <button type="button" class="btn primary small" id="stDone">Done</button>
+    </div>
+  </dialog>
+
+  <!-- Project Collaborators & Single Administrator Modal -->
+  <dialog id="projectCollabModal" class="task-dialog" aria-label="Project collaborators and admin">
+    <div class="td-topbar">
+      <span class="td-label" id="pcModalTitle">Project Collaborators</span>
+      <button type="button" class="td-close" id="pcClose" aria-label="Close">×</button>
+    </div>
+    <div class="td-body" id="pcBody"></div>
+    <div class="td-footer">
+      <span class="td-created">1 Administrator per project</span>
+      <button type="button" class="btn primary small" id="pcDone">Done</button>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "dayflow_todo_preview_v4";
+
+    function isoOffset(days) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function reminderOffset(days, hour, minute = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      d.setHours(hour, minute, 0, 0);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function endOfWeekFriday(todayIso) {
+      const d = new Date(todayIso + "T00:00:00");
+      const diff = (5 - d.getDay() + 7) % 7;
+      d.setDate(d.getDate() + diff);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function fmtShort(iso) {
+      return new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    function fmtDayDate(iso) {
+      return new Date(iso + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    }
+
+    function daysBetween(fromIso, toIso) {
+      return Math.round((new Date(toIso + "T00:00:00").getTime() - new Date(fromIso + "T00:00:00").getTime()) / 86400000);
+    }
+
+    function fmtReminder(val) {
+      if (!val) return "";
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+
+    function timeAgo(isoTs) {
+      if (!isoTs) return "Just now";
+      const mins = Math.max(0, Math.round((Date.now() - new Date(isoTs).getTime()) / 60000));
+      if (mins < 1) return "Created just now";
+      if (mins < 60) return `Created ${mins} min ago`;
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return `Created ${hrs} hour${hrs === 1 ? "" : "s"} ago`;
+      const days = Math.round(hrs / 24);
+      return `Created ${days} day${days === 1 ? "" : "s"} ago`;
+    }
+
+    function defaultState() {
+      const today = isoOffset(0);
+      return {
+        tab: "home",
+        view: "all",
+        activeCat: null,
+        selectedProvider: "outlook",
+        showBreakdown: false,
+        categories: [
+          { id: "c-work", parentId: null, name: "Work", color: "#4f46e5" },
+          { id: "c-proj", parentId: "c-work", name: "Projects", color: "#6366f1" },
+          { id: "c-follow", parentId: "c-work", name: "Follow-ups", color: "#0ea5e9" },
+          { id: "c-personal", parentId: null, name: "Personal", color: "#d97757" },
+          { id: "c-home", parentId: "c-personal", name: "Home repairs", color: "#f4a261" },
+          { id: "c-kids", parentId: "c-personal", name: "Kids", color: "#ec4899" },
+        ],
+        tasks: [
+          {
+            id: "t1", title: "Fix leaking kitchen faucet", categoryId: "c-home", dueDate: isoOffset(-1),
+            isUrgent: true, myDay: true, repeat: "none", done: false, doneDay: null,
+            reminderAt: reminderOffset(0, 9, 30), note: "Shut off valve under sink first; buy 3/8\" washer.",
+            steps: [{ id: "s1", text: "Pick up replacement washer", done: true }, { id: "s2", text: "Tighten compression nut", done: false }],
+            files: ["faucet-manual.pdf"], createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
+          },
+          {
+            id: "t2", title: "Confirm launch checklist with engineering", categoryId: "c-proj", dueDate: today,
+            isUrgent: true, myDay: true, repeat: "none", done: false, doneDay: null,
+            reminderAt: reminderOffset(0, 14, 0), note: "Check QA sign-off and rollback doc before release.",
+            steps: [{ id: "s3", text: "Review migration script", done: false }], files: [],
+            createdAt: new Date(Date.now() - 5 * 3600000).toISOString(),
+          },
+          {
+            id: "t3", title: "Sign soccer permission slip", categoryId: "c-kids", dueDate: today,
+            isUrgent: false, myDay: true, repeat: "none", done: false, doneDay: null,
+            reminderAt: reminderOffset(0, 17, 0), note: "Leave inside blue backpack folder.", steps: [], files: [],
+            createdAt: new Date(Date.now() - 26 * 3600000).toISOString(),
+          },
+          {
+            id: "t4", title: "Send Q1 budget follow-up email", categoryId: "c-follow", dueDate: isoOffset(2),
+            isUrgent: false, myDay: false, repeat: "none", done: false, doneDay: null,
+            reminderAt: "", note: "", steps: [], files: [], createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+          },
+          {
+            id: "t5", title: "Schedule HVAC filter replacement", categoryId: "c-home", dueDate: isoOffset(3),
+            isUrgent: false, myDay: false, repeat: "monthly", done: false, doneDay: null,
+            reminderAt: "", note: "16x25x1 MERV 11 filter.", steps: [], files: [], createdAt: new Date(Date.now() - 4 * 86400000).toISOString(),
+          },
+          {
+            id: "t6", title: "Prepare Friday demo deck", categoryId: "c-proj", dueDate: endOfWeekFriday(today),
+            isUrgent: true, myDay: false, repeat: "weekly", done: false, doneDay: null,
+            reminderAt: reminderOffset(1, 10, 0), note: "Keep under 8 slides.", steps: [], files: [], createdAt: new Date(Date.now() - 86400000).toISOString(),
+          },
+          {
+            id: "t7", title: "Buy birthday gift for Maya", categoryId: "c-kids", dueDate: isoOffset(4),
+            isUrgent: false, myDay: false, repeat: "none", done: false, doneDay: null,
+            reminderAt: "", note: "", steps: [], files: [], createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+          },
+          {
+            id: "t8", title: "Review vendor contract draft", categoryId: "c-work", dueDate: isoOffset(-2),
+            isUrgent: false, myDay: false, repeat: "none", done: true, doneDay: isoOffset(-2),
+            reminderAt: "", note: "", steps: [], files: [], createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+          },
+          {
+            id: "t9", title: "Drop off library books", categoryId: "c-kids", dueDate: isoOffset(-1),
+            isUrgent: false, myDay: false, repeat: "none", done: true, doneDay: isoOffset(-1),
+            reminderAt: "", note: "", steps: [], files: [], createdAt: new Date(Date.now() - 4 * 86400000).toISOString(),
+          },
+          {
+            id: "t10", title: "Patch garage drywall spot", categoryId: "c-home", dueDate: isoOffset(-3),
+            isUrgent: false, myDay: false, repeat: "none", done: true, doneDay: isoOffset(-3),
+            reminderAt: "", note: "", steps: [], files: [], createdAt: new Date(Date.now() - 6 * 86400000).toISOString(),
+          },
+        ],
+        connections: [
+          { id: "conn-1", provider: "outlook", email: "you@company.com", reminders: true, dailyDigest: true, digestTime: "07:00", weeklyRecap: true, recapDay: "friday" },
+        ],
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tasks)) return parsed;
+        }
+      } catch {}
+      return defaultState();
+    }
+
+    let state = loadState();
+    // Normalize newer fields for older localStorage snapshots.
+    state.tasks = (state.tasks || []).map((t) => ({
+      ...t,
+      status: t.status || (t.done ? "done" : "listed"),
+      steps: t.steps || [],
+      files: t.files || [],
+      note: t.note || "",
+      collaborators: t.collaborators || [],
+    }));
+    state.categories = (state.categories || []).map((c) => ({
+      ...c,
+      adminEmail: c.adminEmail || "you@company.com",
+      collaborators: c.collaborators || [],
+    }));
+    state.settings = state.settings || { theme: "default", savePath: "Documents\\DayflowToDo\\Files" };
+    if (state.settings.theme && state.settings.theme !== "default") {
+      document.body.setAttribute("data-theme", state.settings.theme);
+    }
+    let activeProjectCollabId = null;
+    state.meetingNotes = state.meetingNotes || [];
+    state.boardCat = state.boardCat || null;
+    state.timelineSelection = state.timelineSelection || "late";
+    let showCatForm = false;
+    let draft = null; // Task being created/edited in the Microsoft To Do detail popup
+    let editingTaskId = null;
+    let showModalCatForm = false;
+    let showQuickCatForm = false;
+    let noteDraftText = "";
+    let speechRec = null;
+    let isRecording = false;
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function toast(msg) {
+      const old = document.querySelector(".toast");
+      if (old) old.remove();
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function categoryTree() {
+      const roots = state.categories.filter((c) => !c.parentId);
+      return roots.map((r) => ({ ...r, children: state.categories.filter((c) => c.parentId === r.id) }));
+    }
+
+    function catPath(id) {
+      const c = state.categories.find((x) => x.id === id);
+      if (!c) return null;
+      if (!c.parentId) return { label: c.name, color: c.color };
+      const p = state.categories.find((x) => x.id === c.parentId);
+      return { label: p ? `${p.name} / ${c.name}` : c.name, color: c.color };
+    }
+
+    function allowedCatIds(id) {
+      const kids = state.categories.filter((c) => c.parentId === id).map((c) => c.id);
+      return new Set([id, ...kids]);
+    }
+
+    function sortTasks(list) {
+      return [...list].sort((a, b) => {
+        if (a.isUrgent !== b.isUrgent) return a.isUrgent ? -1 : 1;
+        return a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title);
+      });
+    }
+
+    function buildDigest() {
+      const today = isoOffset(0);
+      const next3 = isoOffset(3);
+      const friday = endOfWeekFriday(today);
+      const open = state.tasks.filter((t) => !t.done);
+      return {
+        today, friday,
+        mainToday: sortTasks(open.filter((t) => t.dueDate <= today || t.myDay)),
+        nextThree: sortTasks(open.filter((t) => t.dueDate > today && t.dueDate <= next3)),
+        restOfWeek: friday > next3 ? sortTasks(open.filter((t) => t.dueDate > next3 && t.dueDate <= friday)) : [],
+      };
+    }
+
+    function buildRecap() {
+      const today = isoOffset(0);
+      const start = isoOffset(-6);
+      const done = state.tasks.filter((t) => t.done && (t.doneDay || "") >= start && (t.doneDay || "") <= today);
+      const missed = sortTasks(state.tasks.filter((t) => !t.done && t.dueDate < today));
+      const urgentOpen = sortTasks(state.tasks.filter((t) => !t.done && t.isUrgent));
+      const total = done.length + missed.length;
+      return { start, today, done, missed, urgentOpen, rate: total ? Math.round((done.length / total) * 100) : 100 };
+    }
+
+    function renderCatOptions(selectedId) {
+      const tree = categoryTree();
+      return `<option value="">No category</option>` + tree.map((p) =>
+        `<optgroup label="${esc(p.name)}">
+          <option value="${p.id}" ${selectedId === p.id ? "selected" : ""}>${esc(p.name)}</option>
+          ${p.children.map((s) => `<option value="${s.id}" ${selectedId === s.id ? "selected" : ""}>└ ${esc(s.name)}</option>`).join("")}
+        </optgroup>`
+      ).join("");
+    }
+
+    /* ================= VOICE-TO-TASK NATURAL LANGUAGE PARSER ================= */
+    function parseVoiceTask(rawText) {
+      let text = String(rawText || "").trim();
+      const todayIso = isoOffset(0);
+      let dueDate = todayIso;
+      let reminderTime = null; // { h, m }
+      let isUrgent = false;
+      let categoryId = state.activeCat || null;
+      let matchedCatName = null;
+
+      // 1. Detect urgency
+      if (/\b(urgent|asap|critical|high priority|immediately)\b/i.test(text)) {
+        isUrgent = true;
+        text = text.replace(/\b(urgent|asap|critical|high priority|immediately)\b/gi, " ");
+      }
+
+      // 2. Detect category: "under Family", "in Kids", "under Home repairs"
+      const catMatch = text.match(/\b(?:under|in category|in)\s+([a-zA-Z0-9][a-zA-Z0-9\s-]{1,28}?)(?=\s+(?:by|at|on|today|tomorrow|next|this|urgent|asap)\b|[.,;!?]|$)/i);
+      if (catMatch) {
+        const spoken = catMatch[1].trim();
+        const found = state.categories.find((c) => c.name.toLowerCase() === spoken.toLowerCase()) ||
+          state.categories.find((c) => c.name.toLowerCase().includes(spoken.toLowerCase()));
+        if (found) {
+          categoryId = found.id;
+          matchedCatName = found.name;
+        } else {
+          // Auto-create the spoken category so the task lands right in its section
+          const newCat = {
+            id: "c-" + Date.now(),
+            parentId: null,
+            name: spoken.charAt(0).toUpperCase() + spoken.slice(1),
+            color: "#8b5cf6",
+            adminEmail: "you@company.com",
+            collaborators: [],
+          };
+          state.categories.push(newCat);
+          categoryId = newCat.id;
+          matchedCatName = newCat.name;
+        }
+        text = text.replace(catMatch[0], " ");
+      }
+
+      // 3. Detect time: "by 10 AM", "at 2:30 pm", "by noon"
+      const timeMatch = text.match(/\b(?:by|at)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+      if (timeMatch) {
+        let h = parseInt(timeMatch[1], 10);
+        const m = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
+        const ap = timeMatch[3].toLowerCase();
+        if (ap === "pm" && h < 12) h += 12;
+        if (ap === "am" && h === 12) h = 0;
+        reminderTime = { h, m };
+        text = text.replace(timeMatch[0], " ");
+      } else if (/\b(?:by|at)?\s*noon\b/i.test(text)) {
+        reminderTime = { h: 12, m: 0 };
+        text = text.replace(/\b(?:by|at)?\s*noon\b/gi, " ");
+      } else if (/\b(?:by|at)?\s*midnight\b/i.test(text)) {
+        reminderTime = { h: 23, m: 59 };
+        text = text.replace(/\b(?:by|at)?\s*midnight\b/gi, " ");
+      } else if (/\b(?:end of (?:the )?day|eod)\b/i.test(text)) {
+        reminderTime = { h: 17, m: 0 };
+        text = text.replace(/\b(?:by|at)?\s*(?:end of (?:the )?day|eod)\b/gi, " ");
+      } else if (/\b(?:in the\s+)?morning\b/i.test(text)) {
+        reminderTime = { h: 9, m: 0 };
+        text = text.replace(/\b(?:in the\s+)?morning\b/gi, " ");
+      } else if (/\b(?:in the\s+)?afternoon\b/i.test(text)) {
+        reminderTime = { h: 14, m: 0 };
+        text = text.replace(/\b(?:in the\s+)?afternoon\b/gi, " ");
+      } else if (/\b(?:in the\s+)?evening\b/i.test(text)) {
+        reminderTime = { h: 18, m: 0 };
+        text = text.replace(/\b(?:in the\s+)?evening\b/gi, " ");
+      } else if (/\b(?:at\s+)?tonight\b/i.test(text)) {
+        reminderTime = { h: 20, m: 0 };
+        text = text.replace(/\b(?:at\s+)?tonight\b/gi, " ");
+      }
+
+      // 4. Detect date: explicit dates (Dec 30, 12/30, 2026-12-30), today, tomorrow, next week, weekdays
+      const weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+      const months = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+        may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
+        sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11,
+      };
+      let dateNote = "";
+      const makeValidDate = (year, monthIdx, dayNum) => {
+        // Resolve month overflow/underflow naturally (e.g. month 12 -> Jan next year)
+        const base = new Date(year, monthIdx, 1);
+        const targetYear = base.getFullYear();
+        const targetMonth = base.getMonth();
+        const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+        let adjusted = false;
+        let finalDay = dayNum;
+        if (dayNum === 0) {
+          // 0 means "last day of previous month"
+          const prevLast = new Date(year, monthIdx, 0);
+          const iso = `${prevLast.getFullYear()}-${String(prevLast.getMonth() + 1).padStart(2, "0")}-${String(prevLast.getDate()).padStart(2, "0")}`;
+          return iso;
+        }
+        if (dayNum < 1) { finalDay = 1; adjusted = true; }
+        else if (dayNum > maxDay) { finalDay = maxDay; adjusted = true; }
+        let d = new Date(targetYear, targetMonth, finalDay);
+        d.setHours(0, 0, 0, 0);
+        const now = new Date(); now.setHours(0, 0, 0, 0);
+        if (d < now) {
+          d = new Date(targetYear + 1, targetMonth, finalDay);
+          adjusted = true;
+        }
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        if (adjusted) dateNote = ` (best-guess date: ${fmtShort(iso)})`;
+        return iso;
+      };
+
+      const isoMatch = text.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+      const slashMatch = text.match(/\b(?:on\s+|by\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+      const monthNameMatch = text.match(/\b(?:on\s+|by\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?\b/i);
+      const dayMatch = text.match(/\b(?:on\s+|by\s+|next\s+|this\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i);
+      const thisYear = new Date().getFullYear();
+
+      if (isoMatch) {
+        dueDate = makeValidDate(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+        text = text.replace(isoMatch[0], " ");
+      } else if (monthNameMatch) {
+        const mIdx = months[monthNameMatch[1].toLowerCase()];
+        const yr = monthNameMatch[3] ? parseInt(monthNameMatch[3], 10) : thisYear;
+        dueDate = makeValidDate(yr, mIdx, parseInt(monthNameMatch[2], 10));
+        text = text.replace(monthNameMatch[0], " ");
+      } else if (slashMatch) {
+        let yr = slashMatch[3] ? parseInt(slashMatch[3], 10) : thisYear;
+        if (yr < 100) yr += 2000;
+        dueDate = makeValidDate(yr, parseInt(slashMatch[1], 10) - 1, parseInt(slashMatch[2], 10));
+        text = text.replace(slashMatch[0], " ");
+      } else if (/\btomorrow\b/i.test(text)) {
+        dueDate = isoOffset(1);
+        text = text.replace(/\b(?:by|on)?\s*tomorrow\b/gi, " ");
+      } else if (/\btoday\b/i.test(text)) {
+        dueDate = todayIso;
+        text = text.replace(/\b(?:by|on)?\s*today\b/gi, " ");
+      } else if (/\b(?:last\s+(?:day\s+)?of\s+(?:the\s+)?year|end\s+of\s+(?:the\s+)?year|new\s+year'?s?\s+eve|nye)\b/i.test(text)) {
+        const now = new Date();
+        dueDate = makeValidDate(now.getFullYear(), 11, 31);
+        text = text.replace(/\b(?:by|on)?\s*(?:the\s+)?(?:last\s+(?:day\s+)?of\s+(?:the\s+)?year|end\s+of\s+(?:the\s+)?year|new\s+year'?s?\s+eve|nye)\b/gi, " ");
+      } else if (/\b(?:new\s+year'?s?\s+day|first\s+(?:day\s+)?of\s+(?:the\s+|next\s+)?year)\b/i.test(text)) {
+        const now = new Date();
+        dueDate = makeValidDate(now.getFullYear() + 1, 0, 1);
+        text = text.replace(/\b(?:by|on)?\s*(?:the\s+)?(?:new\s+year'?s?\s+day|first\s+(?:day\s+)?of\s+(?:the\s+|next\s+)?year)\b/gi, " ");
+      } else if (/\blast\s+(?:day\s+)?(?:of\s+(?:the\s+)?month)?|end\s+of\s+(?:the\s+)?month\b/i.test(text)) {
+        const now = new Date();
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        dueDate = `${lastDay.getFullYear()}-${String(lastDay.getMonth() + 1).padStart(2, "0")}-${String(lastDay.getDate()).padStart(2, "0")}`;
+        text = text.replace(/\b(?:by|on)?\s*(?:the\s+)?(?:last\s+(?:day\s+)?(?:of\s+(?:the\s+)?month)?|end\s+of\s+(?:the\s+)?month)\b/gi, " ");
+      } else if (/\bend\s+of\s+(?:the\s+)?week\b/i.test(text)) {
+        dueDate = endOfWeekFriday(todayIso);
+        text = text.replace(/\b(?:by|on)?\s*(?:the\s+)?end\s+of\s+(?:the\s+)?week\b/gi, " ");
+      } else if (/\bnext\s+month\b/i.test(text)) {
+        const now = new Date();
+        const firstNext = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        dueDate = `${firstNext.getFullYear()}-${String(firstNext.getMonth() + 1).padStart(2, "0")}-01`;
+        text = text.replace(/\b(?:by|on|in)?\s*next\s+month\b/gi, " ");
+      } else if (/\bin\s+(\d+)\s*(day|week)s?\b/i.test(text)) {
+        const rel = text.match(/\bin\s+(\d+)\s*(day|week)s?\b/i);
+        const count = parseInt(rel[1], 10) * (rel[2].toLowerCase() === "week" ? 7 : 1);
+        dueDate = isoOffset(count);
+        text = text.replace(rel[0], " ");
+      } else if (/\bnext week\b/i.test(text)) {
+        dueDate = isoOffset(7);
+        text = text.replace(/\b(?:by|on)?\s*next week\b/gi, " ");
+      } else if (dayMatch) {
+        const target = weekdays.indexOf(dayMatch[1].toLowerCase());
+        const nowDay = new Date().getDay();
+        let diff = (target - nowDay + 7) % 7;
+        if (diff === 0) diff = /\bnext\b/i.test(dayMatch[0]) ? 7 : 0;
+        dueDate = isoOffset(diff);
+        text = text.replace(dayMatch[0], " ");
+      }
+
+      let reminderAt = "";
+      if (reminderTime) {
+        const pad = (n) => String(n).padStart(2, "0");
+        reminderAt = `${dueDate}T${pad(reminderTime.h)}:${pad(reminderTime.m)}`;
+      }
+
+      // 5. Clean up task title
+      let title = text.replace(/\s+/g, " ").replace(/^[,.\s]+|[,.\s]+$/g, "").trim();
+      if (!title) title = String(rawText || "").trim();
+      title = title.charAt(0).toUpperCase() + title.slice(1);
+
+      return { title, categoryId, matchedCatName, dueDate, reminderAt, isUrgent, dateNote };
+    }
+
+    function triggerVoiceTaskAdd() {
+      const handlePhrase = (phrase) => {
+        if (!phrase || !phrase.trim()) return;
+        const parsed = parseVoiceTask(phrase);
+        const newTask = {
+          id: "t-" + Date.now(),
+          title: parsed.title,
+          categoryId: parsed.categoryId,
+          dueDate: parsed.dueDate,
+          isUrgent: parsed.isUrgent,
+          myDay: parsed.dueDate <= isoOffset(0),
+          repeat: "none",
+          status: "listed",
+          done: false,
+          doneDay: null,
+          reminderAt: parsed.reminderAt,
+          note: `Added via voice: "${phrase.trim()}"${parsed.dateNote || ""}`,
+          steps: [],
+          files: [],
+          collaborators: [],
+          createdAt: new Date().toISOString(),
+        };
+        state.tasks.unshift(newTask);
+        if (parsed.categoryId) state.activeCat = parsed.categoryId;
+        state.tab = "mywork";
+        save();
+        toast(`Added "${parsed.title}"${parsed.matchedCatName ? " under " + parsed.matchedCatName : ""} · Due ${fmtShort(parsed.dueDate)}${parsed.reminderAt ? " " + parsed.reminderAt.slice(11) : ""}`);
+        render();
+      };
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const typed = window.prompt('Speak/enter a task (e.g. "Finish Y under Family by 10 AM on Thursday"):');
+        handlePhrase(typed);
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      toast("🎙 Listening… speak your task (e.g. Finish Y under Family by 10 AM on Thursday)");
+      rec.onresult = (event) => {
+        const spoken = event.results?.[0]?.[0]?.transcript || "";
+        handlePhrase(spoken);
+      };
+      rec.onerror = () => {
+        const typed = window.prompt('Could not access mic. Type your task (e.g. "Finish Y under Family by 10 AM on Thursday"):');
+        handlePhrase(typed);
+      };
+      rec.start();
+    }
+
+    /* ================= TASK DETAIL POPUP (Microsoft To Do style) ================= */
+    function openTaskModal(taskId = null, presetCategoryId = null) {
+      editingTaskId = taskId;
+      if (taskId) {
+        const existing = state.tasks.find((t) => t.id === taskId);
+        if (!existing) return;
+        draft = JSON.parse(JSON.stringify(existing));
+        draft.steps = draft.steps || [];
+        draft.files = draft.files || [];
+        draft.repeat = draft.repeat || "none";
+        draft.note = draft.note || "";
+      } else {
+        draft = {
+          id: "t-" + Date.now(),
+          title: "",
+          categoryId: presetCategoryId ?? state.activeCat ?? "c-proj",
+          dueDate: isoOffset(0),
+          isUrgent: false,
+          myDay: true,
+          repeat: "none",
+          done: false,
+          doneDay: null,
+          reminderAt: "",
+          note: "",
+          steps: [],
+          files: [],
+          createdAt: new Date().toISOString(),
+        };
+      }
+      document.getElementById("tdModeLabel").textContent = taskId ? "Task Details" : "Add New Task";
+      document.getElementById("tdSave").textContent = taskId ? "Save changes" : "Add task";
+      document.getElementById("tdDelete").style.display = taskId ? "inline-flex" : "none";
+      const followBtn = document.getElementById("tdFollowOn");
+      if (followBtn) followBtn.style.display = taskId ? "inline-flex" : "none";
+      document.getElementById("tdCreated").textContent = taskId ? timeAgo(draft.createdAt) : "Add details, steps & category";
+      showModalCatForm = false;
+      renderTaskModalBody();
+      document.getElementById("taskModal").showModal();
+      setTimeout(() => document.getElementById("tdTitleInput")?.focus(), 40);
+    }
+
+    function openFollowOnTask(parentId) {
+      const parent = state.tasks.find((t) => t.id === parentId);
+      if (!parent) return;
+      editingTaskId = null;
+      draft = {
+        id: "t-" + Date.now(),
+        title: `Follow-on: ${parent.title}`,
+        categoryId: parent.categoryId,
+        dueDate: isoOffset(2),
+        isUrgent: parent.isUrgent,
+        myDay: false,
+        repeat: "none",
+        status: "listed",
+        done: false,
+        doneDay: null,
+        reminderAt: "",
+        note: parent.note ? `[From "${parent.title}"]\n${parent.note}` : "",
+        steps: [],
+        files: [...(parent.files || [])],
+        parentTaskId: parent.id,
+        parentTaskTitle: parent.title,
+        createdAt: new Date().toISOString(),
+      };
+      document.getElementById("tdModeLabel").textContent = "New Follow-on Task";
+      document.getElementById("tdSave").textContent = "Create follow-on";
+      document.getElementById("tdDelete").style.display = "none";
+      const followBtn = document.getElementById("tdFollowOn");
+      if (followBtn) followBtn.style.display = "none";
+      document.getElementById("tdCreated").textContent = `Carries notes & ${draft.files.length} file(s)`;
+      showModalCatForm = false;
+      renderTaskModalBody();
+      document.getElementById("taskModal").showModal();
+      setTimeout(() => document.getElementById("tdTitleInput")?.focus(), 40);
+    }
+
+    function renderTaskModalBody() {
+      const roots = state.categories.filter((c) => !c.parentId);
+      const selectedCat = state.categories.find((c) => c.id === draft.categoryId);
+      const activeParentId = selectedCat ? (selectedCat.parentId || selectedCat.id) : "";
+      const activeSubId = selectedCat && selectedCat.parentId ? selectedCat.id : "";
+      const subCats = state.categories.filter((c) => c.parentId === activeParentId);
+
+      const body = document.getElementById("tdBody");
+      body.innerHTML = `
+        <div class="td-card">
+          <div class="td-title-row">
+            <input type="checkbox" class="td-circle" id="tdDone" ${draft.done ? "checked" : ""} aria-label="Mark complete" />
+            <input type="text" class="td-title-input" id="tdTitleInput" value="${esc(draft.title)}" placeholder="Task title (e.g. Call contractor)" />
+            <button type="button" class="td-star ${draft.isUrgent ? "active" : ""}" id="tdStar" title="Mark Urgent / Important">
+              ${draft.isUrgent ? "★" : "☆"}
+            </button>
+          </div>
+          <div class="td-steps">
+            ${(draft.steps || []).map((st, idx) => `
+              <div class="td-step-item ${st.done ? "done" : ""}">
+                <input type="checkbox" data-step-toggle="${idx}" ${st.done ? "checked" : ""} />
+                <span style="flex:1">${esc(st.text)}</span>
+                <button type="button" class="cat-del" data-step-del="${idx}" title="Remove step">×</button>
+              </div>
+            `).join("")}
+            <div class="td-step-add">
+              <span style="color:var(--gem-blue);font-size:16px;font-weight:700">+</span>
+              <input type="text" id="tdNewStep" placeholder="Add step (press Enter)" />
+              <button type="button" class="btn small quiet" id="tdAddStepBtn">Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="td-card td-myday ${draft.myDay ? "active" : ""}" id="tdMyDayBtn">
+          <span>☀ ${draft.myDay ? "Added to My Day" : "Add to My Day"}</span>
+          <span style="font-size:15px">${draft.myDay ? "×" : "+"}</span>
+        </div>
+
+        <div class="td-card">
+          <div class="td-list-row">
+            <span class="td-ico">🗂</span>
+            <span class="td-k">Category</span>
+            <select class="td-inline-input" id="tdParentCat">
+              <option value="">None</option>
+              ${roots.map((r) => `<option value="${r.id}" ${activeParentId === r.id ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="td-list-row">
+            <span class="td-ico">↳</span>
+            <span class="td-k">Sub-category</span>
+            <select class="td-inline-input" id="tdSubCat" ${!activeParentId ? "disabled" : ""}>
+              <option value="">${subCats.length ? "None (use parent)" : "No sub-categories"}</option>
+              ${subCats.map((s) => `<option value="${s.id}" ${activeSubId === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div style="padding-top:8px;border-top:1px solid var(--rule)">
+            <button type="button" class="btn small quiet" id="tdToggleAddCat" style="color:var(--gem-blue);padding-inline:4px;min-height:26px">
+              ${showModalCatForm ? "− Cancel" : "+ Add category or sub-category"}
+            </button>
+            ${showModalCatForm ? `
+              <div style="display:grid;gap:8px;margin-top:8px;padding:10px;border-radius:8px;background:var(--paper);border:1px solid var(--rule)">
+                <input type="text" class="input" id="tdNewCatName" placeholder="Name (e.g. Health, Car, Q2 Plan)" style="min-height:32px;font-size:12.5px" />
+                <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center">
+                  <select class="input" id="tdNewCatParent" style="min-height:32px;font-size:12px">
+                    <option value="">Top-level category</option>
+                    ${roots.map((r) => `<option value="${r.id}" ${activeParentId === r.id ? "selected" : ""}>Sub of ${esc(r.name)}</option>`).join("")}
+                  </select>
+                  <select class="input" id="tdNewCatColor" aria-label="Color" style="min-height:32px;font-size:12px;width:auto">
+                    <option value="#4f46e5">Indigo</option>
+                    <option value="#8b5cf6">Violet</option>
+                    <option value="#0ea5e9">Sky</option>
+                    <option value="#d97757">Terracotta</option>
+                    <option value="#f4a261">Amber</option>
+                    <option value="#ec4899">Pink</option>
+                    <option value="#0f766e">Teal</option>
+                  </select>
+                  <button type="button" class="btn primary small" id="tdAddCatBtn">Add</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+
+        <div class="td-card">
+          <div class="td-list-row">
+            <span class="td-ico">⏰</span>
+            <span class="td-k">Remind me</span>
+            <input type="datetime-local" class="td-inline-input" id="tdReminder" value="${esc(draft.reminderAt || "")}" />
+          </div>
+          <div class="td-list-row">
+            <span class="td-ico">📅</span>
+            <span class="td-k">Due date</span>
+            <input type="date" class="td-inline-input" id="tdDue" value="${esc(draft.dueDate || isoOffset(0))}" />
+          </div>
+          <div class="td-list-row">
+            <span class="td-ico">🔁</span>
+            <span class="td-k">Repeat</span>
+            <select class="td-inline-input" id="tdRepeat">
+              <option value="none" ${draft.repeat === "none" ? "selected" : ""}>Does not repeat</option>
+              <option value="daily" ${draft.repeat === "daily" ? "selected" : ""}>Daily</option>
+              <option value="weekdays" ${draft.repeat === "weekdays" ? "selected" : ""}>Weekdays</option>
+              <option value="weekly" ${draft.repeat === "weekly" ? "selected" : ""}>Weekly</option>
+              <option value="monthly" ${draft.repeat === "monthly" ? "selected" : ""}>Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="td-card">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:550;color:var(--ink-2)">
+            <span>📎</span>
+            <span>Add file</span>
+            <input type="file" id="tdFile" multiple style="display:none" />
+          </label>
+          ${(draft.files || []).length ? `
+            <div class="td-file-list">
+              ${draft.files.map((f, idx) => `<span class="td-file-chip">${esc(f)} <button type="button" class="cat-del" style="width:16px;height:16px" data-file-del="${idx}">×</button></span>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="td-card">
+          <textarea class="td-note" id="tdNote" placeholder="Add note">${esc(draft.note || "")}</textarea>
+        </div>
+
+        <div class="td-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+            <strong style="font-size:12.5px">👥 Collaborators</strong>
+            ${selectedCat ? `<span class="muted" style="font-size:11px">Project: ${esc(selectedCat.name)}</span>` : ""}
+          </div>
+          ${selectedCat && (selectedCat.collaborators || []).length ? `
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Inherited project members (visible on all tasks):</div>
+            <div class="collab-list" style="margin-top:0;margin-bottom:8px">
+              ${selectedCat.collaborators.map((m) => `
+                <div class="collab-row">
+                  <span>${esc(m.email)}</span>
+                  <div style="display:flex;gap:4px;align-items:center">
+                    ${selectedCat.adminEmail === m.email ? `<span class="admin-badge">Admin</span>` : ""}
+                    <span class="pill">${m.access === "edit" ? "Edit" : "View"}</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          <div style="display:flex;gap:6px;align-items:center">
+            <input type="email" class="input" id="tdCollabEmail" placeholder="Add email collaborator…" style="min-height:32px;font-size:12px" />
+            <select class="input access-select" id="tdCollabAccess" style="min-height:32px">
+              <option value="edit">Edit</option>
+              <option value="view">View</option>
+            </select>
+            <button type="button" class="btn primary small" id="tdAddCollabBtn">Add</button>
+          </div>
+          ${(draft.collaborators || []).length ? `
+            <div class="collab-list">
+              ${draft.collaborators.map((m, idx) => `
+                <div class="collab-row">
+                  <span>${esc(m.email)}</span>
+                  <div style="display:flex;gap:4px;align-items:center">
+                    <select class="input access-select" data-td-collab-access="${idx}">
+                      <option value="edit" ${m.access === "edit" ? "selected" : ""}>Edit</option>
+                      <option value="view" ${m.access === "view" ? "selected" : ""}>View</option>
+                    </select>
+                    <button type="button" class="cat-del" data-td-collab-del="${idx}" title="Remove">×</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      // Bind modal controls
+      document.getElementById("tdTitleInput").oninput = (e) => { draft.title = e.target.value; };
+      document.getElementById("tdDone").onchange = (e) => { draft.done = e.target.checked; draft.doneDay = draft.done ? isoOffset(0) : null; };
+      document.getElementById("tdStar").onclick = () => { draft.isUrgent = !draft.isUrgent; renderTaskModalBody(); };
+      document.getElementById("tdMyDayBtn").onclick = () => { draft.myDay = !draft.myDay; renderTaskModalBody(); };
+      document.getElementById("tdParentCat").onchange = (e) => { draft.categoryId = e.target.value || null; renderTaskModalBody(); };
+      document.getElementById("tdSubCat").onchange = (e) => {
+        const parentId = document.getElementById("tdParentCat").value;
+        draft.categoryId = e.target.value || parentId || null;
+      };
+      document.getElementById("tdToggleAddCat").onclick = () => {
+        showModalCatForm = !showModalCatForm;
+        renderTaskModalBody();
+        if (showModalCatForm) setTimeout(() => document.getElementById("tdNewCatName")?.focus(), 20);
+      };
+      const addCatBtn = document.getElementById("tdAddCatBtn");
+      if (addCatBtn) {
+        const commitCat = () => {
+          const name = (document.getElementById("tdNewCatName")?.value || "").trim();
+          if (!name) { toast("Enter a category name"); return; }
+          const parentId = document.getElementById("tdNewCatParent")?.value || null;
+          const color = document.getElementById("tdNewCatColor")?.value || "#4f46e5";
+          const newCat = { id: "c-" + Date.now(), parentId, name, color };
+          state.categories.push(newCat);
+          draft.categoryId = newCat.id;
+          showModalCatForm = false;
+          save();
+          toast(`Added "${name}"`);
+          renderTaskModalBody();
+        };
+        addCatBtn.onclick = commitCat;
+        document.getElementById("tdNewCatName").onkeydown = (e) => {
+          if (e.key === "Enter") { e.preventDefault(); commitCat(); }
+        };
+      }
+      document.getElementById("tdReminder").onchange = (e) => { draft.reminderAt = e.target.value; };
+      document.getElementById("tdDue").onchange = (e) => { draft.dueDate = e.target.value; };
+      document.getElementById("tdRepeat").onchange = (e) => { draft.repeat = e.target.value; };
+      document.getElementById("tdNote").oninput = (e) => { draft.note = e.target.value; };
+      const addTaskCollab = () => {
+        const email = (document.getElementById("tdCollabEmail")?.value || "").trim().toLowerCase();
+        const access = document.getElementById("tdCollabAccess")?.value || "view";
+        if (!email || !email.includes("@")) { toast("Enter a valid email address"); return; }
+        draft.collaborators = draft.collaborators || [];
+        const existing = draft.collaborators.find((c) => c.email === email);
+        if (existing) existing.access = access;
+        else draft.collaborators.push({ email, access });
+        renderTaskModalBody();
+      };
+      document.getElementById("tdAddCollabBtn").onclick = addTaskCollab;
+      document.getElementById("tdCollabEmail").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addTaskCollab(); } };
+      document.querySelectorAll("[data-td-collab-access]").forEach((el) => el.onchange = () => {
+        draft.collaborators[Number(el.dataset.tdCollabAccess)].access = el.value;
+      });
+      document.querySelectorAll("[data-td-collab-del]").forEach((el) => el.onclick = () => {
+        draft.collaborators.splice(Number(el.dataset.tdCollabDel), 1);
+        renderTaskModalBody();
+      });
+
+      const addStep = () => {
+        const inp = document.getElementById("tdNewStep");
+        const txt = (inp.value || "").trim();
+        if (!txt) return;
+        draft.steps.push({ id: "s-" + Date.now(), text: txt, done: false });
+        renderTaskModalBody();
+      };
+      document.getElementById("tdAddStepBtn").onclick = addStep;
+      document.getElementById("tdNewStep").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addStep(); } };
+      document.querySelectorAll("[data-step-toggle]").forEach((el) => el.onchange = () => {
+        const idx = Number(el.dataset.stepToggle);
+        draft.steps[idx].done = el.checked;
+        renderTaskModalBody();
+      });
+      document.querySelectorAll("[data-step-del]").forEach((el) => el.onclick = () => {
+        draft.steps.splice(Number(el.dataset.stepDel), 1);
+        renderTaskModalBody();
+      });
+      document.getElementById("tdFile").onchange = (e) => {
+        for (const f of e.target.files) draft.files.push(f.name);
+        renderTaskModalBody();
+      };
+      document.querySelectorAll("[data-file-del]").forEach((el) => el.onclick = () => {
+        draft.files.splice(Number(el.dataset.fileDel), 1);
+        renderTaskModalBody();
+      });
+    }
+
+    function saveTaskModal() {
+      const title = (draft?.title || "").trim();
+      if (!title) { toast("Please enter a task title"); document.getElementById("tdTitleInput")?.focus(); return; }
+      draft.title = title;
+      if (editingTaskId) {
+        const idx = state.tasks.findIndex((t) => t.id === editingTaskId);
+        if (idx >= 0) state.tasks[idx] = draft;
+        toast(`Updated "${title}"`);
+      } else {
+        state.tasks.unshift(draft);
+        toast(`Added "${title}"`);
+      }
+      save();
+      document.getElementById("taskModal").close();
+      render();
+    }
+
+    /* ================= HOME VIEW ================= */
+    function renderHome() {
+      const d = buildDigest();
+      const r = buildRecap();
+      const open = sortTasks(state.tasks.filter((t) => !t.done));
+      const miniItems = open.slice(0, 5);
+      const miniLi = (t) => {
+        const cat = catPath(t.categoryId);
+        return `
+          <div class="mini-row ${t.isUrgent ? "is-urgent" : ""}">
+            <input type="checkbox" data-action="toggle-done" data-id="${t.id}" aria-label="Complete ${esc(t.title)}" />
+            <div>
+              <div class="mini-title" data-action="open-task" data-id="${t.id}">${esc(t.title)}</div>
+              <div class="mini-sub">
+                ${t.isUrgent ? `<span class="urgent-badge">Urgent</span>` : ""}
+                ${cat ? `<span class="cat-badge"><i class="cat-dot" style="background:${cat.color}"></i>${esc(cat.label)}</span>` : ""}
+                <span>${fmtShort(t.dueDate)}</span>
+              </div>
+            </div>
+            <button type="button" class="urgent-btn ${t.isUrgent ? "is-urgent" : ""}" data-action="toggle-urgent" data-id="${t.id}" title="Toggle Urgent">${t.isUrgent ? "!" : "☆"}</button>
+          </div>
+        `;
+      };
+
+      return `
+        <section class="hero">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span><span>Work &amp; Personal · Outlook &amp; Gmail Ready</span></div>
+            <h1>Focus, from work to play with <span class="grad-text">Dayflow To Do.</span></h1>
+            <p class="hero-lead">
+              A smart, modern to do list app designed to keep your day clear. Organize Work and Personal sub-categories, flag urgent tasks, sync reminders with Outlook or Gmail, and track everything on your Dashboard.
+            </p>
+            <div class="hero-cta">
+              <button class="btn primary" data-tab-jump="mywork">Open web app →</button>
+              <button class="btn" data-tab-jump="dashboard">View Dashboard</button>
+            </div>
+            <div class="hero-pills">
+              <span class="hero-pill">🗂 Categories &amp; sub-categories</span>
+              <span class="hero-pill">🚨 Urgent flags</span>
+              <span class="hero-pill">📊 Task Dashboard</span>
+              <span class="hero-pill">⏰ 7:00 AM daily list</span>
+            </div>
+          </div>
+
+          <div class="sandbox-card">
+            <div class="sandbox-head">
+              <h2><span class="live-dot"></span> Try your to do list live</h2>
+              <span class="muted" style="font-size:12px">${open.length} open</span>
+            </div>
+            <form id="heroAddForm">
+              <div class="sandbox-form">
+                <input class="input" type="text" name="title" placeholder="Add a quick task…" required />
+                <button type="button" class="plus-btn small" data-action="voice-add-task" title="Add task by voice (e.g. Finish Y under Family by 10 AM on Thursday)" style="font-size:15px">🎙</button>
+                <button type="button" class="plus-btn small" data-action="new-task-modal" title="Add task with full details">+</button>
+                <button class="btn primary small" type="submit">Add</button>
+              </div>
+              <div class="sandbox-controls">
+                <select class="input" name="categoryId" aria-label="Category">${renderCatOptions("c-home")}</select>
+                <label class="urgent-check" style="font-size:12.5px"><input type="checkbox" name="isUrgent" /><span>Urgent</span></label>
+              </div>
+            </form>
+            <div class="mini-list">
+              ${miniItems.length ? miniItems.map(miniLi).join("") : `<div class="empty">All caught up! Add a task above.</div>`}
+            </div>
+          </div>
+        </section>
+
+        <section class="showcase-list">
+          <article class="showcase-row">
+            <div class="showcase-copy">
+              <span class="showcase-kicker">My Day &amp; 7 AM Summary</span>
+              <h2>A smart daily planner</h2>
+              <p>Set yourself up for success with My Day and an automatic 7:00 AM summary list. See today’s main items first (with urgent tasks pinned at the top), followed by what’s due in the next 3 days, and everything due through Friday.</p>
+              <button class="btn" data-tab-jump="summary">Open 7 AM Summary →</button>
+            </div>
+            <div class="showcase-visual" aria-hidden="true">
+              <div class="mock-card urgent"><span>1. Main items for today</span><span class="pill">${d.mainToday.length} tasks</span></div>
+              <div class="mock-card"><span>2. Due in the next 3 days</span><span class="pill">${d.nextThree.length} tasks</span></div>
+              <div class="mock-card"><span>3. Due till end of week (Fri)</span><span class="pill">${d.restOfWeek.length} tasks</span></div>
+            </div>
+          </article>
+
+          <article class="showcase-row reverse">
+            <div class="showcase-copy">
+              <span class="showcase-kicker">Categories &amp; Sub-categories</span>
+              <h2>Manage your to do list online</h2>
+              <p>Organize everything cleanly with two-level lists: separate <strong>Work</strong> (Projects, Follow-ups) from <strong>Personal</strong> (Home repairs, Kids), and click <strong>+</strong> on any task to add steps, reminders, repeat schedules, files, and notes.</p>
+              <button class="btn" data-tab-jump="mywork">Explore your lists →</button>
+            </div>
+            <div class="showcase-visual" aria-hidden="true">
+              <div class="mock-card"><span><i class="cat-dot" style="background:#4f46e5;margin-right:8px"></i>Work / Projects</span><span class="muted">Live count</span></div>
+              <div class="mock-card"><span><i class="cat-dot" style="background:#d97757;margin-right:8px"></i>Personal / Home repairs</span><span class="muted">Live count</span></div>
+              <div class="mock-card"><span><i class="cat-dot" style="background:#ec4899;margin-right:8px"></i>Personal / Kids</span><span class="muted">Live count</span></div>
+            </div>
+          </article>
+
+          <article class="showcase-row">
+            <div class="showcase-copy">
+              <span class="showcase-kicker">Live Metrics &amp; Breakdown</span>
+              <h2>See progress on your Dashboard</h2>
+              <p>Double-click your total tasks card to reveal an instant breakdown by category and sub-category, with visual charts for completed tasks, remaining work, overdue items, and a 7-day forecast.</p>
+              <button class="btn" data-tab-jump="dashboard">Open Dashboard →</button>
+            </div>
+            <div class="showcase-visual" aria-hidden="true">
+              <div class="mock-card"><span>Total tasks tracked</span><span class="pill">${state.tasks.length} tasks</span></div>
+              <div class="mock-card"><span>Completion rate</span><span class="ok-text">${r.rate}% done</span></div>
+              <div class="mock-card urgent"><span>Urgent items open</span><span class="late">${r.urgentOpen.length} urgent</span></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="see-more">
+          <h2>See more from Dayflow To Do</h2>
+          <div class="see-more-grid">
+            <div class="see-card">
+              <div class="see-icon">📨</div>
+              <h3>Outlook &amp; Gmail integration</h3>
+              <p>Couple your preferred email provider so reminders, daily 7:00 AM summaries, and weekly recaps land right in the inbox you already check.</p>
+              <button class="btn small" data-tab-jump="connections">Manage connections →</button>
+            </div>
+            <div class="see-card">
+              <div class="see-icon">📊</div>
+              <h3>Weekly recap &amp; completion tracking</h3>
+              <p>Review what you finished and catch anything overdue every Friday, Sunday, or Monday—with a one-click email preview.</p>
+              <button class="btn small" data-tab-jump="recap">Open Weekly Recap →</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="faq-section">
+          <h2>Frequently asked questions</h2>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>What is the purpose of a to do list?</summary>
+              <p>A to do list gives you a clear view of your priorities so nothing is forgotten and tasks get done on time. Organizing them into categories like Work and Personal sets your mind at ease because you always know what matters next.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Why is a to do list important?</summary>
+              <p>It keeps both work deliverables and personal commitments in order. Breaking things down into structured lists and flagging urgent items reduces overwhelm and helps you stay focused.</p>
+            </details>
+            <details class="faq-item">
+              <summary>When should you make a to do list?</summary>
+              <p>The best time is either the night before or first thing in the morning. Dayflow’s 7:00 AM Daily Summary automatically prepares your morning plan—showing today’s main items first, then the next 3 days, then through Friday.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How many items should be on a daily to do list?</summary>
+              <p>Keep your daily focus manageable—many people aim for around 3 main items (one big task plus a couple of smaller wins). Urgent flags help you spot those top priorities immediately without losing track of upcoming work.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do Outlook, Gmail, and weekly recaps work in Dayflow?</summary>
+              <p>Couple your Outlook (Microsoft 365) or Gmail (Google) account under the Outlook &amp; Gmail tab, choose when your daily summary arrives (default 7:00 AM), enable task reminders, and pick which day to receive your weekly recap.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="cta-banner">
+          <h2>Ready to get more done?</h2>
+          <p>Click <strong>+</strong> to create a detailed task with steps, categories, reminders, and notes—or dive right into your Dashboard.</p>
+          <div class="cta-actions">
+            <button class="btn white" data-action="new-task-modal">+ Create detailed task</button>
+            <button class="btn outline-white" data-tab-jump="dashboard">Open Dashboard</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ================= DASHBOARD VIEW ================= */
+    function renderDashboard() {
+      const today = isoOffset(0);
+      const total = state.tasks.length;
+      const done = state.tasks.filter((t) => t.done).length;
+      const left = total - done;
+      const overdue = state.tasks.filter((t) => !t.done && t.dueDate < today).length;
+      const urgentOpen = state.tasks.filter((t) => !t.done && t.isUrgent).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      // SVG Donut math
+      const radius = 50;
+      const circ = 2 * Math.PI * radius;
+      const doneDash = (done / (total || 1)) * circ;
+      const overdueDash = (overdue / (total || 1)) * circ;
+      const remainingOnTrackDash = Math.max(0, circ - doneDash - overdueDash);
+
+      // Breakdown by category tree
+      const tree = categoryTree();
+      const catStats = tree.map((parent) => {
+        const ids = allowedCatIds(parent.id);
+        const list = state.tasks.filter((t) => t.categoryId && ids.has(t.categoryId));
+        const cDone = list.filter((t) => t.done).length;
+        const cLate = list.filter((t) => !t.done && t.dueDate < today).length;
+        const cOpen = list.length - cDone;
+        const cUrg = list.filter((t) => !t.done && t.isUrgent).length;
+        const subs = parent.children.map((sub) => {
+          const sl = state.tasks.filter((t) => t.categoryId === sub.id);
+          const sDone = sl.filter((t) => t.done).length;
+          const sLate = sl.filter((t) => !t.done && t.dueDate < today).length;
+          const sUrg = sl.filter((t) => !t.done && t.isUrgent).length;
+          return { ...sub, parentName: parent.name, total: sl.length, done: sDone, left: sl.length - sDone, late: sLate, urgent: sUrg };
+        });
+        return { ...parent, total: list.length, done: cDone, left: cOpen, late: cLate, urgent: cUrg, subs };
+      });
+
+      const uncategorized = state.tasks.filter((t) => !t.categoryId);
+      if (uncategorized.length) {
+        const uDone = uncategorized.filter((t) => t.done).length;
+        catStats.push({
+          id: "none", name: "Uncategorized", color: "#9c96aa",
+          total: uncategorized.length, done: uDone, left: uncategorized.length - uDone,
+          late: uncategorized.filter((t) => !t.done && t.dueDate < today).length,
+          urgent: uncategorized.filter((t) => !t.done && t.isUrgent).length, subs: [],
+        });
+      }
+
+      // 7-day workload forecast
+      const bins = [
+        { label: "Late", count: overdue, late: true },
+        ...Array.from({ length: 6 }, (_, i) => {
+          const iso = isoOffset(i);
+          return {
+            label: i === 0 ? "Today" : new Date(iso + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" }),
+            count: state.tasks.filter((t) => !t.done && t.dueDate === iso).length,
+            late: false,
+          };
+        }),
+      ];
+      const maxBin = Math.max(1, ...bins.map((b) => b.count));
+
+      // Flat sub-category rows for project health table
+      const subRows = catStats.flatMap((c) => c.subs.length ? c.subs : [{ ...c, parentName: "—" }]);
+
+      return `
+        <div class="head">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Project &amp; task health at a glance. Double-click the <strong>Total Tasks</strong> card to expand the category breakdown.</p>
+          </div>
+          <button class="btn primary" data-action="new-task-modal">+ New detailed task</button>
+        </div>
+
+        <section class="kpi-grid">
+          <div class="kpi-card ${state.showBreakdown ? "active" : ""}" id="totalTasksCard" title="Double-click to toggle breakdown by category">
+            <div class="kpi-label"><span>Total Tasks</span><span>⊞</span></div>
+            <div class="kpi-val grad-text">${total}</div>
+            <div class="kpi-hint">${state.showBreakdown ? "Double-click to hide breakdown" : "Double-click for category breakdown"}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Tasks Completed</span><span class="ok-text">${pct}%</span></div>
+            <div class="kpi-val ok-text">${done}</div>
+            <div class="muted" style="font-size:12px">Finished across all lists</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Tasks Left (Open)</span><span class="${overdue ? "late" : "muted"}">${overdue} late</span></div>
+            <div class="kpi-val">${left}</div>
+            <div class="muted" style="font-size:12px">${left - overdue} on schedule</div>
+          </div>
+          <div class="kpi-card" data-view-jump="urgent">
+            <div class="kpi-label"><span>Urgent Open</span><span style="color:var(--claude-terra)">★</span></div>
+            <div class="kpi-val" style="color:var(--claude-terra)">${urgentOpen}</div>
+            <div class="muted" style="font-size:12px">Click to view urgent tasks</div>
+          </div>
+        </section>
+
+        ${state.showBreakdown ? `
+          <section class="breakdown-box" aria-label="Category breakdown">
+            <div class="breakdown-head">
+              <div>
+                <h2 style="font-size:18px">Breakdown by Category &amp; Sub-category</h2>
+                <p class="muted" style="font-size:13px">Triggered by double-clicking Total Tasks (${total} total across ${catStats.length} groups)</p>
+              </div>
+              <button class="btn small quiet" id="closeBreakdownBtn">Hide ×</button>
+            </div>
+            <div class="bd-grid">
+              ${catStats.map((c) => `
+                <div class="bd-card">
+                  <div class="bd-top">
+                    <span class="cat-label"><i class="cat-dot" style="background:${c.color}"></i>${esc(c.name)}</span>
+                    <span class="pill">${c.total} tasks</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill-done" style="width:${c.total ? (c.done / c.total) * 100 : 0}%"></div>
+                    <div class="bar-fill-late" style="width:${c.total ? (c.late / c.total) * 100 : 0}%"></div>
+                    <div class="bar-fill-open" style="width:${c.total ? ((c.left - c.late) / c.total) * 100 : 0}%"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+                    <span class="ok-text">${c.done} done</span>
+                    <span>${c.left} left</span>
+                    <span class="${c.urgent ? "late" : ""}">${c.urgent} urgent</span>
+                  </div>
+                  ${c.subs.length ? `<div class="bd-subs">${c.subs.map((s) => `
+                    <div class="bd-sub-row">
+                      <span>└ ${esc(s.name)}</span>
+                      <span><strong>${s.left}</strong> left · <span class="ok-text">${s.done}</span> done</span>
+                    </div>
+                  `).join("")}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        ` : ""}
+
+        <section class="dash-charts">
+          <div class="chart-card">
+            <h2>Completion Overview</h2>
+            <div class="donut-wrap">
+              <svg width="132" height="132" viewBox="0 0 132 132" aria-label="Task completion chart">
+                <defs>
+                  <linearGradient id="dfGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4f46e5" />
+                    <stop offset="50%" stop-color="#8b5cf6" />
+                    <stop offset="100%" stop-color="#0f766e" />
+                  </linearGradient>
+                </defs>
+                <circle cx="66" cy="66" r="${radius}" fill="none" stroke="#e9e3da" stroke-width="14" />
+                <circle cx="66" cy="66" r="${radius}" fill="none" stroke="url(#dfGrad)" stroke-width="14"
+                  stroke-dasharray="${doneDash} ${circ}" transform="rotate(-90 66 66)" stroke-linecap="butt" />
+                <circle cx="66" cy="66" r="${radius}" fill="none" stroke="#d97757" stroke-width="14"
+                  stroke-dasharray="${overdueDash} ${circ}" stroke-dashoffset="${-doneDash}" transform="rotate(-90 66 66)" />
+                <circle cx="66" cy="66" r="${radius}" fill="none" stroke="#6366f1" stroke-opacity="0.35" stroke-width="14"
+                  stroke-dasharray="${remainingOnTrackDash} ${circ}" stroke-dashoffset="${-(doneDash + overdueDash)}" transform="rotate(-90 66 66)" />
+                <text x="66" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#1a1826">${pct}%</text>
+                <text x="66" y="80" text-anchor="middle" font-size="10.5" fill="#666075">complete</text>
+              </svg>
+              <div class="legend">
+                <div class="legend-row"><span class="leg-swatch" style="background:var(--success)"></span>Completed: <strong>${done}</strong></div>
+                <div class="legend-row"><span class="leg-swatch" style="background:rgba(99,102,241,0.45)"></span>On track: <strong>${Math.max(0, left - overdue)}</strong></div>
+                <div class="legend-row"><span class="leg-swatch" style="background:var(--claude-terra)"></span>Overdue: <strong>${overdue}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h2>Tasks by Category</h2>
+            <div class="bar-list">
+              ${catStats.map((c) => `
+                <div class="bar-row" ${c.id !== "none" ? `data-cat-jump="${c.id}"` : ""} title="Click to open ${esc(c.name)}">
+                  <div class="bar-head">
+                    <span class="cat-label"><i class="cat-dot" style="background:${c.color}"></i>${esc(c.name)}</span>
+                    <span class="muted">${c.done}/${c.total}</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill-done" style="width:${c.total ? (c.done / c.total) * 100 : 0}%"></div>
+                    <div class="bar-fill-late" style="width:${c.total ? (c.late / c.total) * 100 : 0}%"></div>
+                    <div class="bar-fill-open" style="width:${c.total ? ((c.left - c.late) / c.total) * 100 : 0}%"></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h2>Upcoming Workload (Open)</h2>
+            <div class="col-chart">
+              ${bins.map((b) => {
+                const h = Math.round((b.count / maxBin) * 86);
+                return `
+                  <div class="col-bin">
+                    <span class="col-val">${b.count}</span>
+                    <div class="col-bar ${b.late ? "late" : ""}" style="height:${b.count ? Math.max(10, h) : 4}px"></div>
+                    <span class="col-lbl">${b.label}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </section>
+
+        <section class="dash-table-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <h2 style="font-size:17px">Project &amp; Sub-category Metrics</h2>
+            <span class="muted" style="font-size:12px">Progress across Work, Personal &amp; custom lists</span>
+          </div>
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Sub-category / Project</th>
+                <th>Category</th>
+                <th>Total</th>
+                <th>Done</th>
+                <th>Left</th>
+                <th>Urgent</th>
+                <th style="min-width:130px">Progress</th>
+                <th>Health</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${subRows.map((row) => {
+                const rp = row.total ? Math.round((row.done / row.total) * 100) : 0;
+                const status = row.late > 0 ? { cls: "risk", lbl: "At risk" } : row.urgent > 0 ? { cls: "warn", lbl: "Needs focus" } : { cls: "ok", lbl: "On track" };
+                return `
+                  <tr>
+                    <td><strong><i class="cat-dot" style="background:${row.color};margin-right:7px"></i>${esc(row.name)}</strong></td>
+                    <td class="muted">${esc(row.parentName)}</td>
+                    <td>${row.total}</td>
+                    <td class="ok-text">${row.done}</td>
+                    <td>${row.left}</td>
+                    <td class="${row.urgent ? "late" : "muted"}">${row.urgent}</td>
+                    <td>
+                      <div class="bar-track" style="height:8px">
+                        <div class="bar-fill-done" style="width:${rp}%"></div>
+                      </div>
+                      <span class="muted" style="font-size:11px">${rp}%</span>
+                    </td>
+                    <td><span class="status-pill ${status.cls}">${status.lbl}</span></td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </section>
+      `;
+    }
+
+    function openProjectCollabModal(catId) {
+      activeProjectCollabId = catId;
+      const cat = state.categories.find((c) => c.id === catId);
+      if (!cat) return;
+      document.getElementById("pcModalTitle").textContent = `Project Access · ${cat.name}`;
+      renderProjectCollabBody();
+      document.getElementById("projectCollabModal").showModal();
+    }
+
+    function renderProjectCollabBody() {
+      const cat = state.categories.find((c) => c.id === activeProjectCollabId);
+      if (!cat) return;
+      cat.collaborators = cat.collaborators || [];
+      cat.adminEmail = cat.adminEmail || "you@company.com";
+      const body = document.getElementById("pcBody");
+      body.innerHTML = `
+        <div class="td-card">
+          <p class="muted" style="font-size:12.5px">All tasks in <strong>${esc(cat.name)}</strong> are visible to every member added below. Each member can be granted <strong>Edit</strong> or <strong>View only</strong> access.</p>
+        </div>
+        <div class="td-card">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:6px">Project Administrator (Only 1 allowed)</div>
+          <div class="collab-row">
+            <strong>${esc(cat.adminEmail)}</strong>
+            <span class="admin-badge">Admin</span>
+          </div>
+          <p class="muted" style="font-size:11px;margin-top:6px">Only the administrator can make project-wide changes. Assigning a new admin automatically replaces the current one.</p>
+        </div>
+        <div class="td-card">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">Add project collaborator by email</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input type="email" class="input" id="pcEmailInput" placeholder="collaborator@example.com" style="min-height:34px;font-size:12.5px" />
+            <select class="input access-select" id="pcAccessInput" style="min-height:34px">
+              <option value="edit">Edit</option>
+              <option value="view">View only</option>
+            </select>
+            <button type="button" class="btn primary small" id="pcAddBtn">Add</button>
+          </div>
+          <div class="collab-list">
+            ${cat.collaborators.length === 0 ? `<p class="muted" style="font-size:12px;margin-top:4px">No project collaborators added yet.</p>` : cat.collaborators.map((m, idx) => `
+              <div class="collab-row">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <strong>${esc(m.email)}</strong>
+                  ${cat.adminEmail === m.email ? `<span class="admin-badge">Admin</span>` : ""}
+                </div>
+                <div style="display:flex;gap:5px;align-items:center">
+                  <select class="input access-select" data-pc-access="${idx}">
+                    <option value="edit" ${m.access === "edit" ? "selected" : ""}>Edit</option>
+                    <option value="view" ${m.access === "view" ? "selected" : ""}>View</option>
+                  </select>
+                  ${cat.adminEmail !== m.email ? `<button type="button" class="btn small quiet" data-pc-make-admin="${idx}" style="min-height:24px;padding:0 6px;font-size:11px">Make Admin</button>` : ""}
+                  <button type="button" class="cat-del" data-pc-del="${idx}" title="Remove">×</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      const addMember = () => {
+        const email = (document.getElementById("pcEmailInput")?.value || "").trim().toLowerCase();
+        const access = document.getElementById("pcAccessInput")?.value || "view";
+        if (!email || !email.includes("@")) { toast("Enter a valid email address"); return; }
+        const existing = cat.collaborators.find((m) => m.email === email);
+        if (existing) existing.access = access;
+        else cat.collaborators.push({ email, access });
+        save();
+        toast(`Added ${email} to ${cat.name}`);
+        renderProjectCollabBody();
+        render();
+      };
+      document.getElementById("pcAddBtn").onclick = addMember;
+      document.getElementById("pcEmailInput").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addMember(); } };
+      document.querySelectorAll("[data-pc-access]").forEach((el) => el.onchange = () => {
+        cat.collaborators[Number(el.dataset.pcAccess)].access = el.value;
+        save(); render();
+      });
+      document.querySelectorAll("[data-pc-make-admin]").forEach((el) => el.onclick = () => {
+        const m = cat.collaborators[Number(el.dataset.pcMakeAdmin)];
+        if (!m) return;
+        cat.adminEmail = m.email;
+        m.access = "edit";
+        save();
+        toast(`${m.email} is now the sole Admin for ${cat.name}`);
+        renderProjectCollabBody();
+        render();
+      });
+      document.querySelectorAll("[data-pc-del]").forEach((el) => el.onclick = () => {
+        const removed = cat.collaborators.splice(Number(el.dataset.pcDel), 1)[0];
+        if (removed && cat.adminEmail === removed.email) cat.adminEmail = "you@company.com";
+        save(); renderProjectCollabBody(); render();
+      });
+    }
+
+    function renderTaskCard(t) {
+      const today = isoOffset(0);
+      const lateDays = !t.done ? daysBetween(t.dueDate, today) : 0;
+      const cat = catPath(t.categoryId);
+      const rem = fmtReminder(t.reminderAt);
+      const stepCount = (t.steps || []).length;
+      const stepDone = (t.steps || []).filter((s) => s.done).length;
+      const parentTask = t.parentTaskId ? state.tasks.find((p) => p.id === t.parentTaskId) : null;
+      return `
+        <div class="task-stack">
+        <div class="todo-card ${t.isUrgent ? "is-urgent" : ""} ${t.done ? "is-done" : ""}">
+          <input type="checkbox" ${t.done ? "checked" : ""} data-action="toggle-done" data-id="${t.id}" aria-label="Mark ${esc(t.title)} done" />
+          <div class="task-body">
+            <div class="task-title-row">
+              <button type="button" class="task-title" data-action="open-task" data-id="${t.id}">${esc(t.title)}</button>
+              ${t.isUrgent ? `<span class="urgent-badge">Urgent</span>` : ""}
+              ${cat ? `<span class="cat-badge"><i class="cat-dot" style="background:${cat.color}"></i>${esc(cat.label)}</span>` : ""}
+              ${parentTask ? `<span class="meta-chip">↳ Follow-on</span>` : ""}
+              ${stepCount ? `<span class="meta-chip">${stepDone}/${stepCount} steps</span>` : ""}
+              ${t.repeat && t.repeat !== "none" ? `<span class="meta-chip">🔁 ${esc(t.repeat)}</span>` : ""}
+              ${(t.files || []).length ? `<span class="meta-chip">📎 ${t.files.length}</span>` : ""}
+            </div>
+            <div class="task-meta">
+              <span class="${lateDays > 0 ? "late" : ""}">
+                ${t.done ? `Done ${fmtShort(t.doneDay || today)}` : lateDays > 0 ? `${lateDays}d late · due ${fmtDayDate(t.dueDate)}` : fmtDayDate(t.dueDate)}
+              </span>
+              ${rem ? `<span>· Reminder: ${esc(rem)}</span>` : ""}
+              ${t.note ? `<span>· ${esc(t.note.slice(0, 48))}${t.note.length > 48 ? "…" : ""}</span>` : ""}
+            </div>
+          </div>
+          <div class="task-right">
+            <select class="input cat-select" data-action="change-cat" data-id="${t.id}" aria-label="Category for ${esc(t.title)}">
+              ${renderCatOptions(t.categoryId)}
+            </select>
+            <button type="button" class="follow-btn" data-action="follow-on" data-id="${t.id}" title="Create follow-on task carrying notes & files">↳ Follow-on</button>
+            <button type="button" class="urgent-btn ${t.isUrgent ? "is-urgent" : ""}" data-action="toggle-urgent" data-id="${t.id}">
+              ${t.isUrgent ? "! Urgent" : "☆ Flag"}
+            </button>
+            <button type="button" class="cat-del" data-action="delete-task" data-id="${t.id}" title="Delete task">×</button>
+          </div>
+        </div>
+        ${parentTask ? `
+          <div class="nested-prev">
+            <div>
+              <span class="muted">↳ Previous task: </span>
+              <button type="button" class="nested-prev-btn" data-action="open-task" data-id="${parentTask.id}">${esc(parentTask.title)}</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              ${(parentTask.files || []).length ? `<span class="muted">📎 ${parentTask.files.length}</span>` : ""}
+              <span class="status-pill ${parentTask.done ? "ok" : "warn"}">${parentTask.done ? "Done" : "Open"}</span>
+            </div>
+          </div>
+        ` : ""}
+        </div>
+      `;
+    }
+
+    function renderMyWork() {
+      const today = isoOffset(0);
+      const open = state.tasks.filter((t) => !t.done);
+      const tree = categoryTree();
+      const countFor = (id) => {
+        const set = allowedCatIds(id);
+        return open.filter((t) => t.categoryId && set.has(t.categoryId)).length;
+      };
+
+      let shown = open;
+      let heading = "To-Do List";
+      let sub = `${open.length} open tasks across your lists`;
+
+      if (state.activeCat) {
+        const set = allowedCatIds(state.activeCat);
+        shown = open.filter((t) => t.categoryId && set.has(t.categoryId));
+        const info = catPath(state.activeCat);
+        heading = info ? info.label : "Category";
+        sub = `${shown.length} open task${shown.length === 1 ? "" : "s"} in this list`;
+      } else if (state.view === "today") {
+        shown = open.filter((t) => t.dueDate <= today || t.myDay);
+        heading = "My Day";
+        sub = `${shown.length} task${shown.length === 1 ? "" : "s"} in My Day or overdue`;
+      } else if (state.view === "urgent") {
+        shown = open.filter((t) => t.isUrgent);
+        heading = "Urgent";
+        sub = `${shown.length} urgent task${shown.length === 1 ? "" : "s"} flagged`;
+      } else if (state.view === "upcoming") {
+        shown = open.filter((t) => t.dueDate > today);
+        heading = "Upcoming";
+        sub = `${shown.length} planned task${shown.length === 1 ? "" : "s"}`;
+      }
+
+      shown = sortTasks(shown);
+      const late = shown.filter((t) => t.dueDate < today);
+      const rest = shown.filter((t) => t.dueDate >= today);
+      const roots = state.categories.filter((c) => !c.parentId);
+
+      return `
+        <div class="todo-shell">
+          <aside class="sidebar">
+            <button type="button" class="settings-trigger" id="openSettingsBtn">⚙ Settings</button>
+            <nav class="side-nav">
+              <button class="side-item" data-view="today" aria-current="${!state.activeCat && state.view === "today" ? "page" : ""}">
+                <span>My Day</span><span class="count">${open.filter((t) => t.dueDate <= today || t.myDay).length}</span>
+              </button>
+              <button class="side-item" data-view="urgent" aria-current="${!state.activeCat && state.view === "urgent" ? "page" : ""}">
+                <span>Urgent</span><span class="count ${open.some((t) => t.isUrgent) ? "is-urgent" : ""}">${open.filter((t) => t.isUrgent).length}</span>
+              </button>
+              <button class="side-item" data-view="upcoming" aria-current="${!state.activeCat && state.view === "upcoming" ? "page" : ""}">
+                <span>Upcoming</span><span class="count">${open.filter((t) => t.dueDate > today).length}</span>
+              </button>
+              <button class="side-item" data-view="all" aria-current="${!state.activeCat && state.view === "all" ? "page" : ""}">
+                <span>All tasks</span><span class="count">${open.length}</span>
+              </button>
+              <button class="side-item highlight" data-tab-jump="dashboard">
+                <span>Dashboard</span><span class="count">→</span>
+              </button>
+            </nav>
+
+            <div>
+              <div class="cat-heading">Categories &amp; Sub-categories</div>
+              <ul class="cat-tree">
+                ${tree.map((p) => `
+                  <li>
+                    <div class="cat-row">
+                      <button class="side-item" data-cat="${p.id}" aria-current="${state.activeCat === p.id ? "page" : ""}">
+                        <span class="cat-label"><i class="cat-dot" style="background:${p.color}"></i>${esc(p.name)}</span>
+                        <span class="count">${countFor(p.id)}</span>
+                      </button>
+                      <button class="cat-del" data-action="project-collab" data-id="${p.id}" title="Project collaborators &amp; admin">👥</button>
+                      <button class="cat-del" data-action="delete-cat" data-id="${p.id}" title="Delete ${esc(p.name)}">×</button>
+                    </div>
+                    ${p.children.length ? `<ul class="cat-sub">${p.children.map((s) => `
+                      <li class="cat-row">
+                        <button class="side-item" data-cat="${s.id}" aria-current="${state.activeCat === s.id ? "page" : ""}">
+                          <span class="cat-label"><i class="cat-dot" style="background:${s.color}"></i>${esc(s.name)}</span>
+                          <span class="count">${countFor(s.id)}</span>
+                        </button>
+                        <button class="cat-del" data-action="project-collab" data-id="${s.id}" title="Project collaborators &amp; admin">👥</button>
+                        <button class="cat-del" data-action="delete-cat" data-id="${s.id}" title="Delete ${esc(s.name)}">×</button>
+                      </li>
+                    `).join("")}</ul>` : ""}
+                  </li>
+                `).join("")}
+              </ul>
+
+              <button type="button" class="btn small quiet" id="toggleCatForm" style="margin-top:8px;width:100%">
+                ${showCatForm ? "Close form" : "+ New category / sub-category"}
+              </button>
+
+              ${showCatForm ? `
+                <form class="cat-form" id="newCatForm">
+                  <label class="field">Name<input class="input" name="name" placeholder="e.g. Errands, Vacation" required /></label>
+                  <label class="field">Parent (optional)
+                    <select class="input" name="parentId">
+                      <option value="">Top-level category</option>
+                      ${roots.map((r) => `<option value="${r.id}">Sub-category of ${esc(r.name)}</option>`).join("")}
+                    </select>
+                  </label>
+                  <label class="field">Color
+                    <select class="input" name="color">
+                      <option value="#4f46e5">Indigo (Gemini)</option>
+                      <option value="#8b5cf6">Violet</option>
+                      <option value="#0ea5e9">Sky</option>
+                      <option value="#d97757">Terracotta (Claude)</option>
+                      <option value="#f4a261">Amber</option>
+                      <option value="#ec4899">Pink</option>
+                      <option value="#0f766e">Teal</option>
+                    </select>
+                  </label>
+                  <button class="btn primary small" type="submit">Add category</button>
+                </form>
+              ` : ""}
+            </div>
+          </aside>
+
+          <section>
+            <div class="head">
+              <div>
+                <h1>${esc(heading)}</h1>
+                <p>${esc(sub)}</p>
+              </div>
+              <button class="btn" data-action="new-task-modal">+ Detailed task</button>
+            </div>
+
+            <form class="quick-add" id="quickAddForm">
+              <div class="quick-add-main">
+                <input class="input" type="text" name="title" placeholder="Type a task here, press 🎙 to speak it, or + for full details…" required />
+                <button type="button" class="plus-btn" data-action="voice-add-task" title="Add task by voice (e.g. Finish Y under Family by 10 AM on Thursday)" style="font-size:16px">🎙</button>
+                <button type="button" class="plus-btn" data-action="new-task-modal" title="Open task details popup">+</button>
+                <label class="urgent-check"><input type="checkbox" name="isUrgent" /><span>Urgent</span></label>
+                <button class="btn primary" type="submit">Add task</button>
+              </div>
+              <div class="quick-add-meta">
+                <label class="field">Due date<input class="input" type="date" name="dueDate" value="${today}" required /></label>
+                <label class="field">Category / sub-category
+                  <select class="input" name="categoryId">${renderCatOptions(state.activeCat)}</select>
+                </label>
+                <label class="field">Reminder (optional)<input class="input" type="datetime-local" name="reminderAt" /></label>
+              </div>
+              <div style="border-top:1px solid var(--rule);padding-top:8px">
+                <button type="button" class="btn small quiet" id="toggleQuickCatForm" style="color:var(--gem-blue);padding-inline:4px;min-height:26px">
+                  ${showQuickCatForm ? "− Cancel" : "+ New project / sub-category"}
+                </button>
+                ${showQuickCatForm ? `
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px;border-radius:8px;background:var(--paper);border:1px solid var(--rule)">
+                    <input type="text" class="input" id="quickNewCatName" placeholder="Project or sub-category name" style="flex:1 1 180px;min-height:32px;font-size:12.5px" />
+                    <select class="input" id="quickNewCatParent" style="width:auto;min-height:32px;font-size:12px">
+                      <option value="">Top-level category</option>
+                      ${roots.map((r) => `<option value="${r.id}">Sub-category of ${esc(r.name)}</option>`).join("")}
+                    </select>
+                    <select class="input" id="quickNewCatColor" aria-label="Color" style="width:auto;min-height:32px;font-size:12px">
+                      <option value="#4f46e5">Indigo</option>
+                      <option value="#8b5cf6">Violet</option>
+                      <option value="#0ea5e9">Sky</option>
+                      <option value="#d97757">Terracotta</option>
+                      <option value="#f4a261">Amber</option>
+                      <option value="#ec4899">Pink</option>
+                      <option value="#0f766e">Teal</option>
+                    </select>
+                    <button type="button" class="btn primary small" id="quickAddCatBtn">Add</button>
+                  </div>
+                ` : ""}
+              </div>
+            </form>
+
+            ${shown.length === 0 ? `<div class="empty">No open tasks in this view. Type above or click <strong>+</strong> to add one!</div>` : `
+              ${late.length ? `<div class="group"><div class="group-title is-late">Late (${late.length})</div>${late.map(renderTaskCard).join("")}</div>` : ""}
+              ${rest.length ? `<div class="group"><div class="group-title">Upcoming (${rest.length})</div>${rest.map(renderTaskCard).join("")}</div>` : ""}
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderSummary() {
+      const d = buildDigest();
+      const conn = state.connections.find((c) => c.dailyDigest);
+      const sec = (step, title, sub, list, empty) => `
+        <section class="digest-section">
+          <div class="digest-head">
+            <span class="digest-step">${step}</span>
+            <div>
+              <h2>${title} <span class="muted">(${list.length})</span></h2>
+              <p class="muted" style="font-size:13px">${sub}</p>
+            </div>
+          </div>
+          ${list.length ? list.map(renderTaskCard).join("") : `<div class="empty">${empty}</div>`}
+        </section>
+      `;
+      return `
+        <div class="head">
+          <div>
+            <h1>7 AM Daily Summary</h1>
+            <p>${conn ? `Scheduled daily at ${conn.digestTime} to ${esc(conn.email)} (${conn.provider === "outlook" ? "Outlook" : "Gmail"})` : "Organized for your morning: today’s main items first, then next 3 days, then through Friday."}</p>
+          </div>
+          <button class="btn primary" id="previewDailyBtn">Preview 7 AM email</button>
+        </div>
+        ${sec("1", "Main items for today", `Due ${fmtDayDate(d.today)}, overdue, or in My Day · urgent tasks first`, d.mainToday, "Nothing urgent or due today.")}
+        ${sec("2", "Due in the next 3 days", "Upcoming focus items so nothing catches you off guard", d.nextThree, "No tasks due in the next 3 days.")}
+        ${sec("3", `Due till end of week (Friday, ${fmtShort(d.friday)})`, "Wrap these up before the weekend", d.restOfWeek, "Nothing else due before Friday.")}
+      `;
+    }
+
+    function renderRecap() {
+      const r = buildRecap();
+      return `
+        <div class="head">
+          <div>
+            <h1>Weekly Recap</h1>
+            <p>${fmtShort(r.start)} – ${fmtShort(r.today)} · Done vs. missed tasks</p>
+          </div>
+          <button class="btn primary" id="previewRecapBtn">Preview weekly email</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat-card"><span class="muted">Completion rate</span><strong class="grad-text">${r.rate}%</strong></div>
+          <div class="stat-card"><span class="muted">Done (past 7 days)</span><strong class="ok-text">${r.done.length}</strong></div>
+          <div class="stat-card"><span class="muted">Missed / overdue</span><strong class="${r.missed.length ? "late" : ""}">${r.missed.length}</strong></div>
+          <div class="stat-card"><span class="muted">Urgent still open</span><strong style="color:var(--claude-terra)">${r.urgentOpen.length}</strong></div>
+        </div>
+        <div class="two-col">
+          <section class="panel">
+            <h2>Completed (${r.done.length})</h2>
+            ${r.done.length ? `<ul class="recap-list">${r.done.map((t) => {
+              const cat = catPath(t.categoryId);
+              return `<li><span>${esc(t.title)}</span><span class="muted">${cat ? esc(cat.label) + " · " : ""}${fmtShort(t.doneDay || r.today)}</span></li>`;
+            }).join("")}</ul>` : `<p class="muted">No tasks completed yet.</p>`}
+          </section>
+          <section class="panel">
+            <h2>Missed / Overdue (${r.missed.length})</h2>
+            ${r.missed.length ? `<ul class="recap-list">${r.missed.map((t) => {
+              const late = daysBetween(t.dueDate, r.today);
+              return `<li><span>${t.isUrgent ? `<span class="urgent-badge">Urgent</span> ` : ""}${esc(t.title)}</span><span class="late">${late}d late</span></li>`;
+            }).join("")}</ul>` : `<p class="ok-text">Zero missed tasks this week!</p>`}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderConnections() {
+      const p = state.selectedProvider;
+      const existing = state.connections.find((c) => c.provider === p);
+      return `
+        <div class="head">
+          <div>
+            <h1>Outlook &amp; Gmail Connections</h1>
+            <p>Couple your email account for task reminders, your 7:00 AM summary list, and your weekly recap.</p>
+          </div>
+        </div>
+        <div class="two-col">
+          <section class="panel">
+            <h2>Connected accounts</h2>
+            ${state.connections.length === 0 ? `<p class="muted">No account coupled yet.</p>` : state.connections.map((c) => `
+              <div class="conn-card">
+                <div>
+                  <strong>${c.provider === "outlook" ? "Outlook (Microsoft 365)" : "Gmail (Google)"}</strong>
+                  <div class="muted">${esc(c.email)}</div>
+                  <div class="pills">
+                    ${c.dailyDigest ? `<span class="pill">${esc(c.digestTime)} daily summary</span>` : ""}
+                    ${c.weeklyRecap ? `<span class="pill">${c.recapDay} recap</span>` : ""}
+                    ${c.reminders ? `<span class="pill">Reminders on</span>` : ""}
+                  </div>
+                </div>
+                <button class="btn small quiet" data-action="disconnect" data-id="${c.id}">Disconnect</button>
+              </div>
+            `).join("")}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--rule)">
+              <button class="btn" id="previewDailyBtn2">Preview 7 AM email</button>
+              <button class="btn" id="previewRecapBtn2">Preview weekly recap</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Connect or update account</h2>
+            <div class="provider-tabs">
+              <button type="button" class="chip" data-provider="outlook" aria-pressed="${p === "outlook"}">Outlook / Microsoft 365</button>
+              <button type="button" class="chip" data-provider="gmail" aria-pressed="${p === "gmail"}">Gmail / Google</button>
+            </div>
+            <form id="connForm" style="display:grid;gap:10px">
+              <label class="field">${p === "outlook" ? "Outlook" : "Gmail"} email address
+                <input class="input" type="email" name="email" value="${esc(existing ? existing.email : "")}" placeholder="${p === "outlook" ? "you@company.com" : "you@gmail.com"}" required />
+              </label>
+              <label class="check-row"><input type="checkbox" name="reminders" ${existing ? (existing.reminders ? "checked" : "") : "checked"} /><span>Send task reminders</span></label>
+              <label class="check-row"><input type="checkbox" name="dailyDigest" ${existing ? (existing.dailyDigest ? "checked" : "") : "checked"} /><span>Send daily summary list</span></label>
+              <label class="field">Daily summary time (24h)<input class="input" type="time" name="digestTime" value="${existing ? existing.digestTime : "07:00"}" /></label>
+              <label class="check-row"><input type="checkbox" name="weeklyRecap" ${existing ? (existing.weeklyRecap ? "checked" : "") : "checked"} /><span>Send weekly recap (done &amp; missed)</span></label>
+              <label class="field">Weekly recap day
+                <select class="input" name="recapDay">
+                  <option value="friday" ${existing?.recapDay === "friday" || !existing ? "selected" : ""}>Friday</option>
+                  <option value="sunday" ${existing?.recapDay === "sunday" ? "selected" : ""}>Sunday</option>
+                  <option value="monday" ${existing?.recapDay === "monday" ? "selected" : ""}>Monday</option>
+                </select>
+              </label>
+              <button type="submit" class="btn primary">Save ${p === "outlook" ? "Outlook" : "Gmail"} connection</button>
+            </form>
+          </section>
+        </div>
+      `;
+    }
+
+    function openSettingsModal() {
+      state.settings = state.settings || { theme: "default", savePath: "Documents\\DayflowToDo\\Files" };
+      const body = document.getElementById("stBody");
+      body.innerHTML = `
+        <div class="td-card" style="display:grid;gap:8px">
+          <strong style="font-size:13px">Look &amp; Theme Style</strong>
+          <select class="input" id="stThemeSelect">
+            <option value="default" ${state.settings.theme === "default" ? "selected" : ""}>Gemini + Claude (Default)</option>
+            <option value="dark" ${state.settings.theme === "dark" ? "selected" : ""}>Midnight Dark</option>
+            <option value="ocean" ${state.settings.theme === "ocean" ? "selected" : ""}>Ocean Blue</option>
+            <option value="warm" ${state.settings.theme === "warm" ? "selected" : ""}>Warm Paper</option>
+          </select>
+        </div>
+        <div class="td-card" style="display:grid;gap:8px">
+          <strong style="font-size:13px">Default Save Location for Files</strong>
+          <input type="text" class="input" id="stSavePath" value="${esc(state.settings.savePath)}" placeholder="e.g. Documents\\DayflowToDo\\Files" />
+          <span class="muted" style="font-size:11px">Remembered as your preferred folder path for exported CSVs and task attachments.</span>
+        </div>
+        <div class="td-card" style="display:grid;gap:10px">
+          <strong style="font-size:13px">Export All Tasks</strong>
+          <p class="muted" style="font-size:12px">Download all ${state.tasks.length} tasks (categories, due dates, reminders, urgent flags, follow-ons, collaborators, and notes) as a CSV spreadsheet.</p>
+          <button type="button" class="btn primary small" id="stExportCsvBtn" style="justify-self:start">⬇ Export Tasks (CSV)</button>
+        </div>
+      `;
+      document.getElementById("stThemeSelect").onchange = (e) => {
+        state.settings.theme = e.target.value;
+        if (state.settings.theme === "default") document.body.removeAttribute("data-theme");
+        else document.body.setAttribute("data-theme", state.settings.theme);
+        save();
+        toast("Theme updated");
+      };
+      document.getElementById("stSavePath").oninput = (e) => {
+        state.settings.savePath = e.target.value;
+        save();
+      };
+      document.getElementById("stExportCsvBtn").onclick = exportTasksCsv;
+      document.getElementById("settingsModal").showModal();
+    }
+
+    function exportTasksCsv() {
+      const csvCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Title", "Status", "Category", "Sub-category", "Due Date", "Reminder", "Urgent", "My Day", "Repeat", "Follow-on From", "Collaborators", "Files", "Notes"];
+      const rows = state.tasks.map((t) => {
+        const cat = state.categories.find((c) => c.id === t.categoryId);
+        const parent = cat && cat.parentId ? state.categories.find((p) => p.id === cat.parentId) : null;
+        const catName = parent ? parent.name : (cat ? cat.name : "");
+        const subName = parent ? cat.name : "";
+        const collabs = (t.collaborators || []).map((m) => `${m.email} (${m.access})`).join("; ");
+        return [
+          t.title,
+          t.done ? "Done" : (t.status || "Listed"),
+          catName,
+          subName,
+          t.dueDate || "",
+          t.reminderAt || "",
+          t.isUrgent ? "Yes" : "No",
+          t.myDay ? "Yes" : "No",
+          t.repeat || "none",
+          t.parentTaskTitle || "",
+          collabs,
+          (t.files || []).join("; "),
+          t.note || "",
+        ].map(csvCell).join(",");
+      });
+      const csv = [headers.map(csvCell).join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dayflow-tasks-${isoOffset(0)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast(`Exported ${state.tasks.length} tasks to CSV`);
+    }
+
+    function openDailyPreview() {
+      const d = buildDigest();
+      const li = (t) => {
+        const cat = catPath(t.categoryId);
+        const late = daysBetween(t.dueDate, d.today);
+        return `<li>${t.isUrgent ? `<strong style="color:#dc2626">[URGENT]</strong> ` : ""}${esc(t.title)}${cat ? ` <span class="muted">(${esc(cat.label)})</span>` : ""} — ${late > 0 ? `<span class="late">${late}d late</span>` : fmtShort(t.dueDate)}</li>`;
+      };
+      document.getElementById("modalTitle").textContent = `7 AM Daily Summary — ${fmtDayDate(d.today)}`;
+      document.getElementById("modalBody").innerHTML = `
+        <p class="muted" style="margin-bottom:8px">Subject: <strong>7 AM Tasks — ${fmtDayDate(d.today)} (${d.mainToday.length} today)</strong></p>
+        <h3>1. Main items for today (${d.mainToday.length})</h3>
+        ${d.mainToday.length ? `<ul>${d.mainToday.map(li).join("")}</ul>` : `<p class="muted">Nothing due today.</p>`}
+        <h3>2. Due in the next 3 days (${d.nextThree.length})</h3>
+        ${d.nextThree.length ? `<ul>${d.nextThree.map(li).join("")}</ul>` : `<p class="muted">Nothing in the next 3 days.</p>`}
+        <h3>3. Due till end of week — Friday ${fmtShort(d.friday)} (${d.restOfWeek.length})</h3>
+        ${d.restOfWeek.length ? `<ul>${d.restOfWeek.map(li).join("")}</ul>` : `<p class="muted">Nothing else due before Friday.</p>`}
+      `;
+      document.getElementById("emailModal").showModal();
+    }
+
+    function openRecapPreview() {
+      const r = buildRecap();
+      document.getElementById("modalTitle").textContent = `Weekly Recap (${fmtShort(r.start)} – ${fmtShort(r.today)})`;
+      document.getElementById("modalBody").innerHTML = `
+        <p style="margin-bottom:10px">Completion rate: <strong>${r.rate}%</strong> · Done: <strong class="ok-text">${r.done.length}</strong> · Missed: <strong class="late">${r.missed.length}</strong></p>
+        <h3>Completed this week (${r.done.length})</h3>
+        ${r.done.length ? `<ul>${r.done.map((t) => `<li>${esc(t.title)} (${fmtShort(t.doneDay || r.today)})</li>`).join("")}</ul>` : `<p class="muted">None completed yet.</p>`}
+        <h3>Missed / Overdue (${r.missed.length})</h3>
+        ${r.missed.length ? `<ul>${r.missed.map((t) => `<li>${t.isUrgent ? `<strong style="color:#dc2626">[URGENT]</strong> ` : ""}${esc(t.title)} — <span class="late">${daysBetween(t.dueDate, r.today)}d late</span></li>`).join("")}</ul>` : `<p class="ok-text">Zero missed tasks!</p>`}
+      `;
+      document.getElementById("emailModal").showModal();
+    }
+
+    /* ================= KANBAN BOARD ================= */
+    function renderBoard() {
+      const today = isoOffset(0);
+      const tree = categoryTree();
+      const allowed = state.boardCat ? allowedCatIds(state.boardCat) : null;
+      const filtered = state.tasks.filter((t) => !allowed || (t.categoryId && allowed.has(t.categoryId)));
+
+      const columns = [
+        { key: "listed", label: "Listed", cls: "", items: filtered.filter((t) => !t.done && t.dueDate >= today && (t.status || "listed") === "listed") },
+        { key: "started", label: "Started", cls: "is-started-col", items: filtered.filter((t) => !t.done && t.dueDate >= today && t.status === "started") },
+        { key: "in_progress", label: "In Progress", cls: "is-progress-col", items: filtered.filter((t) => !t.done && t.dueDate >= today && t.status === "in_progress") },
+        { key: "done", label: "Done", cls: "is-done-col", items: filtered.filter((t) => t.done || t.status === "done") },
+        { key: "late", label: "Late", cls: "is-late-col", items: filtered.filter((t) => !t.done && t.dueDate < today) },
+      ];
+
+      return `
+        <div class="head">
+          <div>
+            <h1>Kanban Board</h1>
+            <p>Drag tasks between stages or filter by category. Overdue items automatically appear in <strong>Late</strong>.</p>
+          </div>
+          <button class="btn primary" data-action="new-task-modal">+ New task</button>
+        </div>
+
+        <div class="kb-filters" role="group" aria-label="Filter by category">
+          <button type="button" class="chip" data-board-cat="" aria-pressed="${!state.boardCat}">All categories</button>
+          ${tree.map((p) => `
+            <button type="button" class="chip" data-board-cat="${p.id}" aria-pressed="${state.boardCat === p.id}">
+              <i class="cat-dot" style="background:${p.color};margin-right:6px"></i>${esc(p.name)}
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="kb-board">
+          ${columns.map((col) => `
+            <section class="kb-col ${col.cls}" data-kb-col="${col.key}" aria-label="${col.label}">
+              <header class="kb-col-head">
+                <span>${col.label}</span>
+                <span class="pill">${col.items.length}</span>
+              </header>
+              ${col.items.length === 0 ? `<p class="muted" style="font-size:12px;text-align:center;padding:14px 0">No tasks</p>` : col.items.map((t) => {
+                const cat = catPath(t.categoryId);
+                const lateDays = !t.done ? daysBetween(t.dueDate, today) : 0;
+                return `
+                  <article class="kb-card ${t.isUrgent ? "is-urgent" : ""}" draggable="true" data-kb-card="${t.id}">
+                    <button type="button" class="kb-card-title" data-action="open-task" data-id="${t.id}">${esc(t.title)}</button>
+                    <div class="task-meta">
+                      ${t.isUrgent ? `<span class="urgent-badge">Urgent</span>` : ""}
+                      ${cat ? `<span class="cat-badge"><i class="cat-dot" style="background:${cat.color}"></i>${esc(cat.label)}</span>` : ""}
+                    </div>
+                    <div class="task-meta">
+                      <span class="${lateDays > 0 ? "late" : ""}">${t.done ? `Done ${fmtShort(t.doneDay || today)}` : lateDays > 0 ? `${lateDays}d late` : fmtShort(t.dueDate)}</span>
+                      ${t.parentTaskTitle ? `<span class="meta-chip">↳ Follow-on</span>` : ""}
+                    </div>
+                    <div class="kb-card-actions">
+                      <select class="input kb-select" data-action="kb-status" data-id="${t.id}" aria-label="Status for ${esc(t.title)}">
+                        <option value="listed" ${!t.done && (t.status || "listed") === "listed" ? "selected" : ""}>Listed</option>
+                        <option value="started" ${!t.done && t.status === "started" ? "selected" : ""}>Started</option>
+                        <option value="in_progress" ${!t.done && t.status === "in_progress" ? "selected" : ""}>In Progress</option>
+                        <option value="done" ${t.done ? "selected" : ""}>Done</option>
+                      </select>
+                      <button type="button" class="follow-btn" data-action="follow-on" data-id="${t.id}" title="Create follow-on task">↳ Follow-on</button>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </section>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    /* ================= 2-WEEK TIMELINE ================= */
+    function renderTimeline() {
+      const today = isoOffset(0);
+      const end14 = isoOffset(13);
+      const open = state.tasks.filter((t) => !t.done);
+      const lateTasks = sortTasks(open.filter((t) => t.dueDate < today));
+      const next14Tasks = sortTasks(open.filter((t) => t.dueDate >= today && t.dueDate <= end14));
+      const after14Tasks = sortTasks(open.filter((t) => t.dueDate > end14));
+
+      const days = Array.from({ length: 14 }, (_, i) => {
+        const iso = isoOffset(i);
+        const items = sortTasks(open.filter((t) => t.dueDate === iso));
+        const dObj = new Date(iso + "T00:00:00");
+        return {
+          iso,
+          isToday: i === 0,
+          label: i === 0 ? "Today" : dObj.toLocaleDateString("en-US", { weekday: "short" }),
+          date: fmtShort(iso),
+          items,
+        };
+      });
+
+      // Build swimlanes for each category/project (parent + sub-categories)
+      const tree = categoryTree();
+      const lanes = [];
+      for (const parent of tree) {
+        if (parent.children.length > 0) {
+          for (const sub of parent.children) {
+            lanes.push({ id: sub.id, parentName: parent.name, name: sub.name, color: sub.color });
+          }
+          // Include tasks assigned directly to the parent if any exist
+          if (open.some((t) => t.categoryId === parent.id)) {
+            lanes.push({ id: parent.id, parentName: parent.name, name: `${parent.name} (General)`, color: parent.color });
+          }
+        } else {
+          lanes.push({ id: parent.id, parentName: "Category", name: parent.name, color: parent.color });
+        }
+      }
+      if (open.some((t) => !t.categoryId)) {
+        lanes.push({ id: null, parentName: "Other", name: "Uncategorized", color: "#9c96aa" });
+      }
+
+      const sel = state.timelineSelection || "late";
+      let selTitle = "Late & Unfinished";
+      let selTasks = lateTasks;
+      if (sel === "next14") { selTitle = "Due in Next 14 Days"; selTasks = next14Tasks; }
+      else if (sel === "after14") { selTitle = "Due After 2 Weeks"; selTasks = after14Tasks; }
+      else if (sel.startsWith("day:")) {
+        const iso = sel.slice(4);
+        selTitle = iso === today ? `Today (${fmtShort(iso)})` : fmtDayDate(iso);
+        selTasks = sortTasks(open.filter((t) => t.dueDate === iso));
+      }
+
+      return `
+        <div class="head">
+          <div>
+            <h1>2-Week Timeline</h1>
+            <p>Dates run across the top (${fmtShort(today)} – ${fmtShort(end14)}) with swimlanes for each project &amp; category.</p>
+          </div>
+          <button class="btn primary" data-action="new-task-modal">+ New task</button>
+        </div>
+
+        <div class="tl-kpi-row">
+          <button type="button" class="tl-kpi late-kpi ${sel === "late" ? "active" : ""}" data-tl-sel="late">
+            <div>
+              <span class="muted" style="font-size:12px;font-weight:600">Unfinished &amp; Late</span>
+              <div style="font-size:12px;color:var(--error);margin-top:2px">Click to expand list</div>
+            </div>
+            <strong>${lateTasks.length}</strong>
+          </button>
+          <button type="button" class="tl-kpi ${sel === "next14" ? "active" : ""}" data-tl-sel="next14">
+            <div>
+              <span class="muted" style="font-size:12px;font-weight:600">Next 2 Weeks</span>
+              <div style="font-size:12px;color:var(--gem-blue);margin-top:2px">${fmtShort(today)} – ${fmtShort(end14)}</div>
+            </div>
+            <strong class="grad-text">${next14Tasks.length}</strong>
+          </button>
+          <button type="button" class="tl-kpi ${sel === "after14" ? "active" : ""}" data-tl-sel="after14">
+            <div>
+              <span class="muted" style="font-size:12px;font-weight:600">After 2 Weeks</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">Beyond ${fmtShort(end14)}</div>
+            </div>
+            <strong>${after14Tasks.length}</strong>
+          </button>
+        </div>
+
+        <div class="tl-matrix-wrap">
+          <table class="tl-matrix" aria-label="2-week project swimlane timeline">
+            <thead>
+              <tr>
+                <th class="tl-lane-head">Category / Project</th>
+                ${days.map((d) => `
+                  <th class="${d.isToday ? "is-today" : ""}">
+                    <button type="button" class="tl-day-btn" data-tl-sel="day:${d.iso}" title="Show tasks due ${d.date}">
+                      <span>${d.label}</span>
+                      <span style="font-weight:500;color:var(--muted)">${d.date}</span>
+                    </button>
+                  </th>
+                `).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${lanes.map((lane) => `
+                <tr>
+                  <td class="tl-lane-cell">
+                    <div class="tl-lane-parent">${esc(lane.parentName)}</div>
+                    <div class="tl-lane-name">
+                      <i class="cat-dot" style="background:${lane.color}"></i>
+                      <span>${esc(lane.name)}</span>
+                    </div>
+                  </td>
+                  ${days.map((d) => {
+                    const cellTasks = d.items.filter((t) => (t.categoryId || null) === lane.id);
+                    return `
+                      <td class="tl-cell ${d.isToday ? "is-today" : ""}">
+                        ${cellTasks.map((t) => `
+                          <button type="button" class="tl-task-chip ${t.isUrgent ? "is-urgent" : ""}" data-action="open-task" data-id="${t.id}" title="${esc(t.title)}" style="border-left-color:${t.isUrgent ? "var(--claude-terra)" : lane.color}">
+                            ${t.isUrgent ? "! " : ""}${esc(t.title)}
+                          </button>
+                        `).join("")}
+                      </td>
+                    `;
+                  }).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <section class="tl-expand">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <h2 style="font-size:18px">${esc(selTitle)} <span class="muted">(${selTasks.length})</span></h2>
+            <span class="muted" style="font-size:12px">Check off to complete or click ↳ Follow-on</span>
+          </div>
+          ${selTasks.length === 0 ? `<div class="empty">No open tasks in this timeframe.</div>` : selTasks.map(renderTaskCard).join("")}
+        </section>
+      `;
+    }
+
+    /* ================= MEETING NOTES ================= */
+    function renderNotes() {
+      const openTasks = sortTasks(state.tasks.filter((t) => !t.done));
+      return `
+        <div class="head">
+          <div>
+            <h1>Meeting Notes</h1>
+            <p>Transcribe live with your microphone or paste notes, then assign them directly to any task.</p>
+          </div>
+        </div>
+
+        <div class="notes-grid">
+          <section class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <h2>Transcribe or paste notes</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn small rec-btn ${isRecording ? "recording" : ""}" id="toggleVoiceBtn">
+                  ${isRecording ? "● Stop transcribing" : "🎙 Start voice transcribe"}
+                </button>
+                <label class="btn small" style="cursor:pointer">
+                  📄 Upload .txt
+                  <input type="file" id="noteFileUpload" accept=".txt,.md,.vtt,.srt" style="display:none" />
+                </label>
+              </div>
+            </div>
+            <textarea class="notes-textarea" id="meetingNotesInput" placeholder="Start speaking with voice transcribe, paste Zoom/Teams notes, or type action items here…">${esc(noteDraftText)}</textarea>
+            <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;flex-wrap:wrap">
+              <label class="field">Assign to existing task
+                <select class="input" id="assignNoteTaskId">
+                  <option value="">— Select a task —</option>
+                  ${openTasks.map((t) => `<option value="${t.id}">${esc(t.title)}</option>`).join("")}
+                </select>
+              </label>
+              <button type="button" class="btn primary" id="assignNoteBtn">Assign to task</button>
+              <button type="button" class="btn" id="createTaskFromNoteBtn">+ New task from note</button>
+            </div>
+            <div style="border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:8px">
+              <strong style="font-size:12.5px">✉ Email these meeting notes</strong>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
+                <input type="text" class="input" id="noteEmailRecipients" placeholder="Emails (comma-separated, e.g. alice@co.com, bob@co.com)" />
+                <button type="button" class="btn small" id="emailNoteCustomBtn">✉ Email note</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
+                <select class="input" id="noteEmailProject">
+                  <option value="">— Choose project to email all members —</option>
+                  ${state.categories.map((c) => {
+                    const count = new Set([...(c.collaborators || []).map((m) => m.email), c.adminEmail].filter(Boolean)).size;
+                    return `<option value="${c.id}">${esc(c.name)} (${count} member${count === 1 ? "" : "s"})</option>`;
+                  }).join("")}
+                </select>
+                <button type="button" class="btn small" id="emailNoteProjectBtn">✉ Email project</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Recent assigned notes (${state.meetingNotes.length})</h2>
+            ${state.meetingNotes.length === 0 ? `<p class="muted">No notes assigned yet. Transcribe or paste a note on the left and assign it to a task.</p>` : `
+              <div style="display:grid;gap:10px;max-height:360px;overflow-y:auto">
+                ${state.meetingNotes.map((n, idx) => `
+                  <div class="note-log-item">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap">
+                      <span class="pill">${esc(n.taskTitle || "New task")}</span>
+                      <div style="display:flex;align-items:center;gap:6px">
+                        <span class="muted">${esc(n.createdAtLabel)}</span>
+                        <button type="button" class="btn small quiet" data-email-saved-note="${idx}" style="min-height:24px;padding:0 6px;font-size:11px">✉ Email</button>
+                      </div>
+                    </div>
+                    <p style="font-size:13px;white-space:pre-wrap">${esc(n.text)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.querySelectorAll(".nav button").forEach((b) => {
+        b.setAttribute("aria-current", b.dataset.tab === state.tab ? "page" : "false");
+      });
+      const app = document.getElementById("app");
+      if (state.tab === "home") app.innerHTML = renderHome();
+      else if (state.tab === "mywork") app.innerHTML = renderMyWork();
+      else if (state.tab === "board") app.innerHTML = renderBoard();
+      else if (state.tab === "timeline") app.innerHTML = renderTimeline();
+      else if (state.tab === "notes") app.innerHTML = renderNotes();
+      else if (state.tab === "dashboard") app.innerHTML = renderDashboard();
+      else if (state.tab === "summary") app.innerHTML = renderSummary();
+      else if (state.tab === "recap") app.innerHTML = renderRecap();
+      else app.innerHTML = renderConnections();
+      bindEvents();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-tab-jump]").forEach((b) => b.onclick = () => { state.tab = b.dataset.tabJump; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      document.querySelectorAll("[data-view-jump]").forEach((b) => b.onclick = () => { state.tab = "mywork"; state.view = b.dataset.viewJump; state.activeCat = null; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      document.querySelectorAll("[data-cat-jump]").forEach((b) => b.onclick = () => { state.tab = "mywork"; state.activeCat = b.dataset.catJump; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      document.querySelectorAll("[data-view]").forEach((b) => b.onclick = () => { state.view = b.dataset.view; state.activeCat = null; save(); render(); });
+      document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => { state.activeCat = b.dataset.cat; save(); render(); });
+      document.querySelectorAll("[data-provider]").forEach((b) => b.onclick = () => { state.selectedProvider = b.dataset.provider; save(); render(); });
+
+      // Double-click Total Tasks card on Dashboard to toggle category breakdown
+      const openSettingsBtn = document.getElementById("openSettingsBtn");
+      if (openSettingsBtn) openSettingsBtn.onclick = openSettingsModal;
+      const totalCard = document.getElementById("totalTasksCard");
+      if (totalCard) {
+        totalCard.ondblclick = () => { state.showBreakdown = !state.showBreakdown; save(); render(); };
+      }
+      const closeBd = document.getElementById("closeBreakdownBtn");
+      if (closeBd) closeBd.onclick = () => { state.showBreakdown = false; save(); render(); };
+
+      // Open task popup (+ buttons, clicking task title, or Follow-on)
+      document.querySelectorAll('[data-action="new-task-modal"]').forEach((el) => el.onclick = () => openTaskModal(null, state.activeCat));
+      document.querySelectorAll('[data-action="voice-add-task"]').forEach((el) => el.onclick = triggerVoiceTaskAdd);
+      document.querySelectorAll('[data-action="open-task"]').forEach((el) => el.onclick = () => openTaskModal(el.dataset.id));
+      document.querySelectorAll('[data-action="follow-on"]').forEach((el) => el.onclick = () => openFollowOnTask(el.dataset.id));
+      document.querySelectorAll('[data-action="project-collab"]').forEach((el) => el.onclick = () => openProjectCollabModal(el.dataset.id));
+
+      // Kanban Board filters, status dropdown & drag-and-drop
+      document.querySelectorAll("[data-board-cat]").forEach((el) => el.onclick = () => {
+        state.boardCat = el.dataset.boardCat || null;
+        save(); render();
+      });
+      document.querySelectorAll('[data-action="kb-status"]').forEach((el) => el.onchange = () => {
+        const t = state.tasks.find((x) => x.id === el.dataset.id);
+        if (!t) return;
+        const val = el.value;
+        t.status = val;
+        t.done = val === "done";
+        t.doneDay = t.done ? isoOffset(0) : null;
+        save(); render();
+      });
+      let draggedId = null;
+      document.querySelectorAll("[data-kb-card]").forEach((card) => {
+        card.ondragstart = () => { draggedId = card.dataset.kbCard; };
+      });
+      document.querySelectorAll("[data-kb-col]").forEach((col) => {
+        col.ondragover = (e) => { e.preventDefault(); col.classList.add("drag-over"); };
+        col.ondragleave = () => col.classList.remove("drag-over");
+        col.ondrop = (e) => {
+          e.preventDefault();
+          col.classList.remove("drag-over");
+          if (!draggedId) return;
+          const t = state.tasks.find((x) => x.id === draggedId);
+          if (!t) return;
+          const target = col.dataset.kbCol;
+          if (target === "late") {
+            t.done = false; t.status = "in_progress"; t.dueDate = isoOffset(-1);
+          } else {
+            t.status = target;
+            t.done = target === "done";
+            t.doneDay = t.done ? isoOffset(0) : null;
+            if (target !== "done" && t.dueDate < isoOffset(0)) t.dueDate = isoOffset(0);
+          }
+          draggedId = null;
+          save(); toast(`Moved to ${target.replace("_", " ")}`); render();
+        };
+      });
+
+      // Timeline bucket selection
+      document.querySelectorAll("[data-tl-sel]").forEach((el) => el.onclick = () => {
+        state.timelineSelection = el.dataset.tlSel;
+        save(); render();
+      });
+
+      // Meeting Notes: voice transcription, upload & assign to task
+      const notesInput = document.getElementById("meetingNotesInput");
+      if (notesInput) notesInput.oninput = (e) => { noteDraftText = e.target.value; };
+      const voiceBtn = document.getElementById("toggleVoiceBtn");
+      if (voiceBtn) voiceBtn.onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { toast("Voice transcription isn't supported in this browser; paste or type notes instead."); return; }
+        if (isRecording && speechRec) { speechRec.stop(); return; }
+        speechRec = new SR();
+        speechRec.continuous = true;
+        speechRec.interimResults = false;
+        speechRec.lang = "en-US";
+        speechRec.onresult = (event) => {
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const chunk = event.results[i][0].transcript;
+            noteDraftText = (noteDraftText ? noteDraftText + " " : "") + chunk.trim();
+          }
+          const box = document.getElementById("meetingNotesInput");
+          if (box) box.value = noteDraftText;
+        };
+        speechRec.onend = () => { isRecording = false; render(); };
+        speechRec.start();
+        isRecording = true;
+        render();
+      };
+      const noteUpload = document.getElementById("noteFileUpload");
+      if (noteUpload) noteUpload.onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          noteDraftText = (noteDraftText ? noteDraftText + "\n\n" : "") + String(reader.result || "").trim();
+          render();
+          toast(`Loaded "${file.name}"`);
+        };
+        reader.readAsText(file);
+      };
+      const assignBtn = document.getElementById("assignNoteBtn");
+      if (assignBtn) assignBtn.onclick = () => {
+        const txt = (noteDraftText || "").trim();
+        const tid = document.getElementById("assignNoteTaskId")?.value;
+        if (!txt) { toast("Add or transcribe a note first"); return; }
+        if (!tid) { toast("Select a task to assign this note to"); return; }
+        const t = state.tasks.find((x) => x.id === tid);
+        if (!t) return;
+        const stamp = new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+        t.note = (t.note ? t.note + "\n\n" : "") + `[Meeting Note · ${stamp}]\n${txt}`;
+        state.meetingNotes.unshift({ id: "mn-" + Date.now(), taskId: t.id, taskTitle: t.title, text: txt, createdAtLabel: stamp });
+        noteDraftText = "";
+        save();
+        toast(`Assigned note to "${t.title}"`);
+        render();
+      };
+      const createFromNoteBtn = document.getElementById("createTaskFromNoteBtn");
+      if (createFromNoteBtn) createFromNoteBtn.onclick = () => {
+        const txt = (noteDraftText || "").trim();
+        openTaskModal(null, state.activeCat);
+        if (txt && draft) {
+          draft.title = txt.split(/\r?\n/)[0].slice(0, 72);
+          draft.note = txt;
+          renderTaskModalBody();
+        }
+      };
+
+      const launchNoteMail = (recipients, subject, bodyText) => {
+        const to = recipients.filter(Boolean).join(",");
+        if (!to) { toast("Enter at least one email address or select a project with members"); return; }
+        const href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+        window.location.href = href;
+        toast(`Opening email draft for ${recipients.length} recipient${recipients.length === 1 ? "" : "s"}`);
+      };
+
+      const emailCustomBtn = document.getElementById("emailNoteCustomBtn");
+      if (emailCustomBtn) emailCustomBtn.onclick = () => {
+        const txt = (noteDraftText || "").trim();
+        if (!txt) { toast("Add or transcribe a meeting note first"); return; }
+        const raw = (document.getElementById("noteEmailRecipients")?.value || "");
+        const recipients = raw.split(/[,\s;]+/).map((s) => s.trim()).filter((s) => s.includes("@"));
+        launchNoteMail(recipients, `Meeting Notes — ${fmtShort(isoOffset(0))}`, txt);
+      };
+
+      const emailProjectBtn = document.getElementById("emailNoteProjectBtn");
+      if (emailProjectBtn) emailProjectBtn.onclick = () => {
+        const txt = (noteDraftText || "").trim();
+        if (!txt) { toast("Add or transcribe a meeting note first"); return; }
+        const catId = document.getElementById("noteEmailProject")?.value;
+        const cat = state.categories.find((c) => c.id === catId);
+        if (!cat) { toast("Select a project first"); return; }
+        const emails = [...new Set([...(cat.collaborators || []).map((m) => m.email), cat.adminEmail].filter(Boolean))];
+        launchNoteMail(emails, `Meeting Notes: ${cat.name} — ${fmtShort(isoOffset(0))}`, txt);
+      };
+
+      document.querySelectorAll("[data-email-saved-note]").forEach((btn) => btn.onclick = () => {
+        const n = state.meetingNotes[Number(btn.dataset.emailSavedNote)];
+        if (!n) return;
+        const task = state.tasks.find((t) => t.id === n.taskId);
+        const cat = task ? state.categories.find((c) => c.id === task.categoryId) : null;
+        const defaultEmails = [
+          ...(task?.collaborators || []).map((m) => m.email),
+          ...(cat?.collaborators || []).map((m) => m.email),
+          cat?.adminEmail,
+        ].filter(Boolean);
+        const unique = [...new Set(defaultEmails)];
+        launchNoteMail(unique.length ? unique : ["you@company.com"], `Meeting Note: ${n.taskTitle || "Task"}`, n.text);
+      });
+
+      const heroAdd = document.getElementById("heroAddForm");
+      if (heroAdd) heroAdd.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(heroAdd);
+        const title = String(fd.get("title") || "").trim();
+        if (!title) return;
+        state.tasks.unshift({
+          id: "t-" + Date.now(), title, categoryId: fd.get("categoryId") || null,
+          dueDate: isoOffset(0), isUrgent: fd.get("isUrgent") === "on", myDay: true,
+          repeat: "none", done: false, doneDay: null, reminderAt: "",
+          note: "", steps: [], files: [], createdAt: new Date().toISOString(),
+        });
+        save();
+        toast(`Added "${title}"`);
+        render();
+      };
+
+      const toggleCatBtn = document.getElementById("toggleCatForm");
+      if (toggleCatBtn) toggleCatBtn.onclick = () => { showCatForm = !showCatForm; render(); };
+
+      const toggleQuickCatBtn = document.getElementById("toggleQuickCatForm");
+      if (toggleQuickCatBtn) toggleQuickCatBtn.onclick = () => {
+        showQuickCatForm = !showQuickCatForm;
+        render();
+        if (showQuickCatForm) setTimeout(() => document.getElementById("quickNewCatName")?.focus(), 20);
+      };
+      const quickAddCatBtn = document.getElementById("quickAddCatBtn");
+      if (quickAddCatBtn) {
+        const commitQuickCat = () => {
+          const name = (document.getElementById("quickNewCatName")?.value || "").trim();
+          if (!name) { toast("Enter a project or sub-category name"); return; }
+          const parentId = document.getElementById("quickNewCatParent")?.value || null;
+          const color = document.getElementById("quickNewCatColor")?.value || "#4f46e5";
+          const newCat = { id: "c-" + Date.now(), parentId, name, color };
+          state.categories.push(newCat);
+          state.activeCat = newCat.id;
+          showQuickCatForm = false;
+          save();
+          toast(`Added "${name}"`);
+          render();
+        };
+        quickAddCatBtn.onclick = commitQuickCat;
+        document.getElementById("quickNewCatName").onkeydown = (e) => {
+          if (e.key === "Enter") { e.preventDefault(); commitQuickCat(); }
+        };
+      }
+
+      const newCatForm = document.getElementById("newCatForm");
+      if (newCatForm) newCatForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(newCatForm);
+        const name = String(fd.get("name") || "").trim();
+        if (!name) return;
+        state.categories.push({ id: "c-" + Date.now(), parentId: fd.get("parentId") || null, name, color: fd.get("color") || "#4f46e5" });
+        showCatForm = false;
+        save();
+        toast(`Added "${name}"`);
+        render();
+      };
+
+      const quickForm = document.getElementById("quickAddForm");
+      if (quickForm) quickForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(quickForm);
+        const title = String(fd.get("title") || "").trim();
+        if (!title) return;
+        state.tasks.unshift({
+          id: "t-" + Date.now(), title, categoryId: fd.get("categoryId") || null,
+          dueDate: fd.get("dueDate") || isoOffset(0), isUrgent: fd.get("isUrgent") === "on",
+          myDay: state.view === "today", repeat: "none", done: false, doneDay: null,
+          reminderAt: String(fd.get("reminderAt") || ""), note: "", steps: [], files: [],
+          createdAt: new Date().toISOString(),
+        });
+        save();
+        toast(`Added "${title}"`);
+        render();
+      };
+
+      const connForm = document.getElementById("connForm");
+      if (connForm) connForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(connForm);
+        const entry = {
+          id: "conn-" + state.selectedProvider, provider: state.selectedProvider,
+          email: String(fd.get("email") || "").trim(), reminders: fd.get("reminders") === "on",
+          dailyDigest: fd.get("dailyDigest") === "on", digestTime: String(fd.get("digestTime") || "07:00"),
+          weeklyRecap: fd.get("weeklyRecap") === "on", recapDay: String(fd.get("recapDay") || "friday"),
+        };
+        state.connections = state.connections.filter((c) => c.provider !== state.selectedProvider);
+        state.connections.push(entry);
+        save();
+        toast(`Saved ${entry.provider === "outlook" ? "Outlook" : "Gmail"} settings`);
+        render();
+      };
+
+      document.querySelectorAll('[data-action="toggle-done"]').forEach((el) => el.onchange = () => {
+        const t = state.tasks.find((x) => x.id === el.dataset.id);
+        if (!t) return;
+        t.done = el.checked;
+        t.doneDay = t.done ? isoOffset(0) : null;
+        save();
+        toast(t.done ? "Task completed!" : "Task reopened");
+        render();
+      });
+
+      document.querySelectorAll('[data-action="toggle-urgent"]').forEach((el) => el.onclick = () => {
+        const t = state.tasks.find((x) => x.id === el.dataset.id);
+        if (!t) return;
+        t.isUrgent = !t.isUrgent;
+        save();
+        render();
+      });
+
+      document.querySelectorAll('[data-action="change-cat"]').forEach((el) => el.onchange = () => {
+        const t = state.tasks.find((x) => x.id === el.dataset.id);
+        if (!t) return;
+        t.categoryId = el.value || null;
+        save();
+        render();
+      });
+
+      document.querySelectorAll('[data-action="delete-task"]').forEach((el) => el.onclick = () => {
+        state.tasks = state.tasks.filter((x) => x.id !== el.dataset.id);
+        save();
+        render();
+      });
+
+      document.querySelectorAll('[data-action="delete-cat"]').forEach((el) => el.onclick = () => {
+        const id = el.dataset.id;
+        const drop = allowedCatIds(id);
+        state.categories = state.categories.filter((c) => !drop.has(c.id));
+        state.tasks.forEach((t) => { if (drop.has(t.categoryId)) t.categoryId = null; });
+        if (drop.has(state.activeCat)) state.activeCat = null;
+        save();
+        render();
+      });
+
+      document.querySelectorAll('[data-action="disconnect"]').forEach((el) => el.onclick = () => {
+        state.connections = state.connections.filter((c) => c.id !== el.dataset.id);
+        save();
+        toast("Disconnected email account");
+        render();
+      });
+
+      ["previewDailyBtn", "previewDailyBtn2"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = openDailyPreview;
+      });
+      ["previewRecapBtn", "previewRecapBtn2"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = openRecapPreview;
+      });
+    }
+
+    // Global modal & nav bindings
+    document.querySelectorAll("[data-tab]").forEach((b) => {
+      b.onclick = () => { state.tab = b.dataset.tab; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    });
+    document.getElementById("tdClose").onclick = () => document.getElementById("taskModal").close();
+    document.getElementById("tdSave").onclick = saveTaskModal;
+    document.getElementById("tdFollowOn").onclick = () => {
+      if (!editingTaskId) return;
+      openFollowOnTask(editingTaskId);
+    };
+    document.getElementById("tdDelete").onclick = () => {
+      if (!editingTaskId) return;
+      state.tasks = state.tasks.filter((t) => t.id !== editingTaskId);
+      save();
+      document.getElementById("taskModal").close();
+      toast("Task deleted");
+      render();
+    };
+    document.getElementById("closeModal").onclick = () => document.getElementById("emailModal").close();
+    document.getElementById("pcClose").onclick = () => document.getElementById("projectCollabModal").close();
+    document.getElementById("pcDone").onclick = () => document.getElementById("projectCollabModal").close();
+    document.getElementById("stClose").onclick = () => document.getElementById("settingsModal").close();
+    document.getElementById("stDone").onclick = () => document.getElementById("settingsModal").close();
+    document.getElementById("resetBtn").onclick = () => {
+      state = defaultState();
+      save();
+      toast("Demo data reset");
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
